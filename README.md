@@ -314,7 +314,7 @@ KrishiConnect is engineered for horizontal scale across thousands of concurrent 
 5. **Turn Announcement & Assaying**:
    - Proceed to designated counter for digital moisture testing and Agmark certification.
 6. **Verified Receipt & Instant DBT Settlement**:
-   - Real-time transition from `⏳ Payout In Pipeline` to `✨ Direct Payout Settled` with PFMS/e-Kuber reference and printable Form 'J' invoice.
+   - Real-time transition from `⏳ Payout In Pipeline` to `Direct Payout Settled` with PFMS/e-Kuber reference and printable Form 'J' invoice.
 
 ---
 

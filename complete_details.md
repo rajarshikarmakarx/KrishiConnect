@@ -175,7 +175,7 @@ OPERATOR (simultaneously)
   ↓ Clicks "Authorize DBT Payment"
 
 FARMER sees (real-time):
-  "⏳ Payout In Pipeline..." → "✨ Direct Payout Settled ₹5,566"
+  "⏳ Payout In Pipeline..." → "Direct Payout Settled ₹5,566"
   DBT Reference: WB-DBT-2025-XXXXXX
   Can print Form 'J' statutory invoice
 ```
@@ -733,7 +733,7 @@ Operators input: moisture percentage (interactive slider, 8%–25%), chaff %, da
 
 **Q: What is DBT and how does it work here?**
 
-DBT = Direct Benefit Transfer — government payment directly to a farmer's Aadhaar-linked bank account via PFMS / NPCI AePS / RBI e-Kuber rails. In KrishiConnect, when an operator clicks "Authorize Payment," the backend marks the payment as PAID and pushes a WebSocket notification to the farmer's phone in real time with a government reference ID (`WB-DBT-2025-XXXXXX`). The farmer sees the status change from "⏳ Payout In Pipeline" to "✨ Direct Payout Settled."
+DBT = Direct Benefit Transfer — government payment directly to a farmer's Aadhaar-linked bank account via PFMS / NPCI AePS / RBI e-Kuber rails. In KrishiConnect, when an operator clicks "Authorize Payment," the backend marks the payment as PAID and pushes a WebSocket notification to the farmer's phone in real time with a government reference ID (`WB-DBT-2025-XXXXXX`). The farmer sees the status change from "⏳ Payout In Pipeline" to "Direct Payout Settled."
 
 ---
 
@@ -812,7 +812,7 @@ Yes. Replace `seed.py` with a WBAMB SFTP data import job. Switch the `DATABASE_U
 11. Operator opens **Quality Assay Modal** → drag moisture to 13.5% → **"Grade A ✅"**
 12. Enter accepted weight 242 kg → rate auto-fills ₹23/kg → **Total: ₹5,566**
 13. Click **"Complete"** → farmer screen shows "Processing Procurement"
-14. Click **"Authorize DBT"** → farmer sees **"✨ ₹5,566 Direct Payout Settled"**
+14. Click **"Authorize DBT"** → farmer sees **"₹5,566 Direct Payout Settled"**
 15. Farmer clicks **Print** → **Form 'J' statutory A4 invoice** rendered
 
 Then switch to Admin tab → Impact panel → **70% wait reduction, 1,600+ farmer hours saved**.

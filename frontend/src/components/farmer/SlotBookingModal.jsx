@@ -146,18 +146,18 @@ const SAMPLE_PROMPTS = {
 }
 
 const CONFIRMED_MAP = {
-  en: '✨ Confirmed Booking Intent',
-  bn: '✨ স্লট বুকিং স্পষ্ট',
-  hi: '✨ स्लॉट स्पष्ट',
-  mr: '✨ स्लॉट बुकिंग निश्चित',
-  te: '✨ స్లాట్ బుకింగ్ స్పష్టం',
-  ta: '✨ முன்பதிவு உறுதிப்படுத்தப்பட்டது',
-  gu: '✨ સ્લોટ બુકિંગ સ્પષ્ટ',
-  kn: '✨ ಸ್ಲಾಟ್ ಬುಕಿಂಗ್ ಸ್ಪಷ್ಟವಾಗಿದೆ',
-  ml: '✨ സ്ലോട്ട് ಬುക്കിംഗ് ഉറപ്പിച്ചു',
-  pa: '✨ ਸਲਾਟ ਬੁਕਿੰਗ ਸਪੱਸ਼ਟ ਹੈ',
-  or: '✨ ସ୍ଲଟ୍ ବୁକିଂ ନିଶ୍ଚିତ',
-  as: '✨ স্লট বুকিং স্পষ্ট'
+  en: 'Confirmed Booking Intent',
+  bn: 'স্লট বুকিং স্পষ্ট',
+  hi: 'स्लॉट स्पष्ट',
+  mr: 'स्लॉट बुकिंग निश्चित',
+  te: 'స్లాట్ బుకింగ్ స్పష్టం',
+  ta: 'முன்பதிவு உறுதிப்படுத்தப்பட்டது',
+  gu: 'સ્લોટ બુકિંગ સ્પષ્ટ',
+  kn: 'ಸ್ಲಾಟ್ ಬುಕಿಂಗ್ ಸ್ಪಷ್ಟವಾಗಿದೆ',
+  ml: 'സ്ലോട്ട് ಬುക്കിംഗ് ഉറപ്പിച്ചു',
+  pa: 'ਸਲਾਟ ਬੁਕਿੰਗ ਸਪੱਸ਼ਟ ਹੈ',
+  or: 'ସ୍ଲଟ୍ ବୁକିଂ ନିଶ୍ଚିତ',
+  as: 'স্লট বুকিং স্পষ্ট'
 }
 
 const TENTATIVE_MAP = {
@@ -380,8 +380,7 @@ export default function SlotBookingModal({
         toast.success(
           targetLang === 'bn' ? `ভয়েস এআই দিয়ে পূরণ সম্পন্ন! (${matchedCrop || crop} ${qtyInKg ? qtyInKg + ' কেজি' : ''})` :
           targetLang === 'hi' ? `वॉइस एआई से फॉर्म भर दिया गया! (${matchedCrop || crop} ${qtyInKg ? qtyInKg + ' किग्रा' : ''})` :
-          `Auto-filled via Voice AI (${matchedCrop || crop} ${qtyInKg ? qtyInKg + ' kg' : ''})`,
-          { icon: '✨' }
+          `Auto-filled via Voice AI (${matchedCrop || crop} ${qtyInKg ? qtyInKg + ' kg' : ''})`
         )
 
         // Automatically speak the confirmation aloud
