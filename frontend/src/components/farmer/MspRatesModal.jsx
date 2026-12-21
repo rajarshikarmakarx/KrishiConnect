@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Wheat, X, Scale, Info, ShieldCheck } from 'lucide-react'
+import { X, Scale, Info, ShieldCheck } from 'lucide-react'
 import api from '../../api'
 import { useTranslation } from '../../i18n'
 
@@ -13,84 +13,80 @@ const DEFAULT_RATES = [
   { crop: 'Onion', common_grade_per_quintal: 1800, a_grade_per_quintal: 1850, per_kg: 18.25 },
 ]
 
-export default function MspRatesModal({ onClose }) {
+export default function MspRatesModal({ isOpen = true, onClose }) {
   const { t, translateCrop, formatNumber } = useTranslation()
   const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!isOpen) return
     api.getMspRates()
       .then(res => setData(res))
       .catch(() => setData(null))
-      .finally(() => setLoading(false))
-  }, [])
+  }, [isOpen])
+
+  if (!isOpen) return null
 
   const rates = data?.rates || DEFAULT_RATES
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} />
+      <div className="relative bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
         {/* Header */}
-        <div className="bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 p-5 text-white flex items-start justify-between flex-shrink-0">
+        <div className="bg-[#13462E] p-5 text-white flex items-start justify-between shrink-0">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <Scale className="w-5 h-5 text-amber-400" />
-              <h3 className="font-bold text-lg">{t('msp.title')}</h3>
+              <Scale className="w-4 h-4 text-emerald-300" />
+              <h3 className="font-serif text-xl font-normal text-white">{t('msp.title')}</h3>
             </div>
-            <p className="text-green-200 text-xs">
+            <p className="text-emerald-200/80 text-xs">
               {data?.season || t('msp.kharif_season')} · {t('msp.wb_mandated')}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors cursor-pointer"
+            className="p-1.5 hover:bg-white/10 rounded text-emerald-100 hover:text-white transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="p-5 overflow-y-auto space-y-4">
-          <div className="bg-green-50 border border-green-200 rounded-2xl p-3 flex items-center gap-3 text-xs text-green-900">
-            <ShieldCheck className="w-5 h-5 text-green-700 flex-shrink-0" />
+          <div className="bg-[#EAF0EA] dark:bg-[#15241D] border border-[#D4DFD4] rounded p-3.5 flex items-start gap-3 text-xs">
+            <ShieldCheck className="w-4 h-4 text-[#13462E] shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold">{t('msp.guarantee_title')}</p>
-              <p className="text-green-700">{t('msp.guarantee_desc')}</p>
+              <p className="font-semibold text-[#16211B] dark:text-white">{t('msp.guarantee_title')}</p>
+              <p className="text-[#526058] dark:text-slate-300 mt-0.5">{t('msp.guarantee_desc')}</p>
             </div>
           </div>
 
-          <div className="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+          <div className="divide-y divide-[#E2E5DE] border border-[#DFE3DC] rounded overflow-hidden">
             {rates.map((r, idx) => {
               const gradeARate = r.grade_a_per_kg || r.per_kg
               const gradeBRate = r.grade_b_per_kg || (Math.round(r.per_kg * 0.98 * 100) / 100)
               return (
-                <div key={idx} className="p-3.5 hover:bg-slate-50 transition-colors">
+                <div key={idx} className="p-3.5 hover:bg-[#FAF9F5] dark:hover:bg-white/[0.02] transition-colors">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="font-bold text-slate-900 text-sm">{translateCrop(r.crop)}</h4>
-                      <p className="text-xs text-slate-400">
+                      <h4 className="font-semibold text-[#16211B] dark:text-white text-sm">{translateCrop(r.crop)}</h4>
+                      <p className="text-xs text-[#647169]">
                         ₹{formatNumber(r.common_grade_per_quintal.toLocaleString('en-IN'))} {t('msp.per_quintal')}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <span className="text-base font-extrabold text-green-700">₹{formatNumber(gradeARate.toFixed(2))}</span>
-                      <span className="text-xs text-slate-500 ml-1">{t('common.per_kg')}</span>
+                    <div className="text-right tabular-nums">
+                      <span className="text-base font-bold text-[#13462E] dark:text-emerald-300">₹{formatNumber(gradeARate.toFixed(2))}</span>
+                      <span className="text-xs text-[#647169] ml-1">{t('common.per_kg')}</span>
                     </div>
                   </div>
-                  {/* Gradewise Tiers */}
-                  <div className="mt-2 grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-2 border border-slate-100">
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-xs bg-[#FAF9F5] dark:bg-white/5 rounded p-2 border border-[#E2E5DE]">
                     <div className="flex items-center justify-between px-1">
-                      <span className="text-emerald-800 font-semibold flex items-center gap-1 text-[11px]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Grade A (100% FAQ):
-                      </span>
-                      <span className="font-bold text-slate-800">₹{formatNumber(gradeARate.toFixed(2))}</span>
+                      <span className="text-[#13462E] dark:text-emerald-300 font-medium text-[11px]">Grade A (100%):</span>
+                      <span className="font-semibold tabular-nums">₹{formatNumber(gradeARate.toFixed(2))}</span>
                     </div>
                     <div className="flex items-center justify-between px-1">
-                      <span className="text-blue-800 font-semibold flex items-center gap-1 text-[11px]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500" /> Grade B (-2% Cut):
-                      </span>
-                      <span className="font-bold text-slate-800">₹{formatNumber(gradeBRate.toFixed(2))}</span>
+                      <span className="text-[#526058] font-medium text-[11px]">Grade B (-2%):</span>
+                      <span className="font-semibold tabular-nums">₹{formatNumber(gradeBRate.toFixed(2))}</span>
                     </div>
                   </div>
                 </div>
@@ -98,23 +94,20 @@ export default function MspRatesModal({ onClose }) {
             })}
           </div>
 
-          <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800 space-y-1">
-            <p className="font-bold flex items-center gap-1">
+          <div className="p-3.5 bg-[#F8F0DC] rounded border border-[#E6D5AD] text-xs text-[#5F360A] space-y-1">
+            <p className="font-semibold flex items-center gap-1.5 text-[#7C480E]">
               <Info className="w-3.5 h-3.5" />
-              {t('msp.faq_standards_title')}
+              <span>{t('msp.faq_standards_title')}</span>
             </p>
-            <p className="text-[11px] text-amber-700 leading-relaxed">
+            <p className="text-[11px] leading-relaxed">
               {t('msp.faq_standards_desc')}
             </p>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50 flex justify-end flex-shrink-0">
-          <button
-            onClick={onClose}
-            className="btn-primary py-2 px-6 text-sm cursor-pointer"
-          >
+        <div className="p-4 border-t border-[#E2E5DE] bg-[#FAF9F5] dark:bg-[#0D1712] flex justify-end shrink-0">
+          <button onClick={onClose} className="btn-primary py-2 px-5 text-xs">
             {t('msp.got_it')}
           </button>
         </div>

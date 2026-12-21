@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../AuthContext'
 import { useNavigate, Link } from 'react-router-dom'
-import { Building2, ShieldCheck, ArrowLeft, Lock, Phone, Sparkles } from 'lucide-react'
+import { ShieldCheck, ArrowLeft, ArrowRight, Sprout } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ThemeToggle from '../components/ThemeToggle'
 
@@ -45,129 +45,162 @@ export default function AdminAuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white flex flex-col justify-between p-4 sm:p-6 font-sans">
-      {/* Top Bar */}
-      <div className="max-w-4xl mx-auto w-full flex items-center justify-between py-2 border-b border-slate-800">
-        <div className="flex items-center gap-2">
-          <Building2 className="w-6 h-6 text-emerald-400" />
-          <span className="font-bold text-lg text-white font-display">KrishiConnect Official</span>
-        </div>
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FAF9F5] dark:bg-[#09110D] text-[#16211B] dark:text-[#F1F5F2] font-sans">
+      {/* Left Panel — Deep Forest Official Branding */}
+      <div className="hidden lg:flex lg:w-[40%] bg-[#13462E] text-white flex-col justify-between p-10 xl:p-14 border-r border-[#0E3522]">
         <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Link to="/" className="text-slate-400 hover:text-white text-xs sm:text-sm flex items-center gap-1 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Go to Farmer Portal
+          <Link to="/" className="w-10 h-10 bg-white rounded flex items-center justify-center shrink-0">
+            <Sprout className="w-5 h-5 text-[#13462E]" />
           </Link>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight text-white leading-tight">KrishiConnect Official</h1>
+            <p className="text-emerald-200/80 text-[11px] leading-tight">Smart Agricultural Procurement</p>
+          </div>
+        </div>
+
+        <div className="max-w-sm space-y-5 my-auto py-10">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-200/85">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>SECURE OFFICIAL GATEWAY</span>
+          </div>
+
+          <h2 className="font-serif text-[2.6rem] xl:text-[3rem] leading-[1.08] font-normal text-white">
+            Officer & <br />
+            Management Portal
+          </h2>
+
+          <p className="text-emerald-100/80 text-sm leading-relaxed">
+            Restricted portal for Procurement Centre Operators and District Agricultural Officers.
+          </p>
+        </div>
+
+        <div className="border-t border-white/15 pt-5">
+          <p className="text-xs font-semibold text-white">Government of West Bengal</p>
+          <p className="text-[11px] text-emerald-200/75 mt-0.5">Department of Agricultural Marketing</p>
         </div>
       </div>
 
-      {/* Main Login Box */}
-      <div className="max-w-md mx-auto w-full my-auto py-8">
-        <div className="bg-slate-800/90 backdrop-blur-xl border border-slate-700/80 rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
-          <div className="text-center space-y-2">
-            <div className="w-12 h-12 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto text-emerald-400 shadow-inner">
-              <ShieldCheck className="w-6 h-6" />
+      {/* Right Panel — Clean Official Sign-In Form */}
+      <div className="flex-1 flex flex-col min-h-screen lg:min-h-0 px-5 sm:px-8 lg:px-12 py-6">
+        <div className="flex items-center justify-between lg:justify-end gap-4 mb-8">
+          <Link to="/" className="lg:hidden flex items-center gap-2">
+            <div className="w-8 h-8 bg-[#13462E] rounded flex items-center justify-center">
+              <Sprout className="w-4 h-4 text-white" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold font-display text-white">Officer & Management Portal</h1>
-            <p className="text-slate-400 text-xs sm:text-sm">
-              Restricted portal for Procurement Centre Operators & District Agricultural Officers
-            </p>
+            <span className="font-bold text-sm text-[#16211B] dark:text-white">KrishiConnect Official</span>
+          </Link>
+          <div className="flex items-center gap-4">
+            <ThemeToggle />
+            <Link to="/" className="text-xs font-medium text-[#13462E] dark:text-emerald-400 hover:underline flex items-center gap-1">
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Go to Farmer Portal</span>
+            </Link>
           </div>
+        </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="flex-1 flex items-center justify-center pb-8">
+          <div className="w-full max-w-[380px] space-y-6">
             <div>
-              <label htmlFor="admin-mobile" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                Official Mobile Number
-              </label>
-              <div className="relative flex items-center">
-                <Phone className="w-4 h-4 text-slate-500 absolute left-3.5 pointer-events-none z-10" />
+              <p className="eyebrow mb-2">OFFICIAL ACCESS</p>
+              <h1 className="font-serif text-3xl sm:text-[2.25rem] leading-tight font-normal text-[#16211B] dark:text-white">
+                Officer sign-in
+              </h1>
+              <p className="text-xs sm:text-sm text-[#526058] dark:text-slate-400 mt-1">
+                Use your official mobile number and password to continue.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="admin-mobile" className="block text-xs font-medium text-[#16211B] dark:text-slate-200 mb-1.5">
+                  Official mobile number
+                </label>
                 <input
                   id="admin-mobile"
                   type="tel"
                   placeholder="e.g. 9000000001"
                   value={mobile}
                   onChange={e => setMobile(e.target.value)}
-                  className="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-2.5 !pl-10 !pr-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all shadow-2xs font-medium"
+                  className="input-field"
                   required
                 />
               </div>
-            </div>
 
-            <div>
-              <label htmlFor="admin-password" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                Password
-              </label>
-              <div className="relative flex items-center">
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 pointer-events-none z-10" />
+              <div>
+                <label htmlFor="admin-password" className="block text-xs font-medium text-[#16211B] dark:text-slate-200 mb-1.5">
+                  Password
+                </label>
                 <input
                   id="admin-password"
                   type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  className="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-2.5 !pl-10 !pr-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all shadow-2xs font-medium"
+                  className="input-field"
                   required
                 />
               </div>
-            </div>
 
-            <div className="flex items-center gap-2.5 pt-1">
-              <input
-                id="admin-remember"
-                type="checkbox"
-                checked={rememberMe}
-                onChange={e => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 cursor-pointer"
-              />
-              <label htmlFor="admin-remember" className="text-xs text-slate-300 font-medium cursor-pointer select-none">
-                Keep me signed in
+              <label className="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
+                <input
+                  id="admin-remember"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={e => setRememberMe(e.target.checked)}
+                  className="w-3.5 h-3.5 rounded border-[#C7CEC4] text-[#13462E] focus:ring-[#13462E] cursor-pointer"
+                />
+                <span className="text-xs text-[#35413A] dark:text-slate-400">Keep me signed in</span>
               </label>
-            </div>
 
-            <button
-              id="btn-admin-login"
-              type="submit"
-              disabled={loading}
-              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer"
-            >
-              {loading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : 'Sign In to Management Portal'}
-            </button>
-          </form>
+              <button
+                id="btn-admin-login"
+                type="submit"
+                disabled={loading}
+                className="w-full btn-primary flex items-center justify-center gap-2 py-3 text-sm"
+              >
+                {loading ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <><span>Sign In to Management Portal</span> <ArrowRight className="w-4 h-4" /></>
+                )}
+              </button>
+            </form>
 
-          {/* Quick Demo Access for Hackathon Judges & Testers */}
-          <div className="border-t border-slate-700/80 pt-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">⚡ 1-Click Official Roles</span>
-              <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-mono">
-                <Sparkles className="w-3 h-3" /> Ready to Test
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                id="btn-demo-operator"
-                onClick={() => fillDemoRole('operator')}
-                className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700 hover:border-emerald-500 text-left transition-all text-xs group cursor-pointer"
-              >
-                <p className="font-bold text-white group-hover:text-emerald-400">🏢 Centre Operator</p>
-                <p className="text-[10px] text-slate-400 font-mono mt-0.5">9000000001 · Haripur</p>
-              </button>
-              <button
-                type="button"
-                id="btn-demo-admin"
-                onClick={() => fillDemoRole('admin')}
-                className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700 hover:border-emerald-500 text-left transition-all text-xs group cursor-pointer"
-              >
-                <p className="font-bold text-white group-hover:text-emerald-400">🏛️ District Admin</p>
-                <p className="text-[10px] text-slate-400 font-mono mt-0.5">9000000000 · Officer</p>
-              </button>
+            {/* Quick Official Roles */}
+            <div className="border-t border-[#E2E5DE] pt-4 space-y-3">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="uppercase tracking-[0.1em] font-semibold text-[#647169]">1-CLICK OFFICIAL ROLES</span>
+                <span className="text-[#13462E] dark:text-emerald-400 font-medium">Ready to test</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  id="btn-demo-operator"
+                  onClick={() => fillDemoRole('operator')}
+                  className="flex items-center justify-between text-left py-1.5 group cursor-pointer"
+                >
+                  <div>
+                    <p className="text-xs font-semibold text-[#16211B] dark:text-slate-200 group-hover:text-[#13462E]">Centre Operator</p>
+                    <p className="text-[11px] text-[#647169] font-mono">9000000001 · Haripur</p>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#647169] group-hover:text-[#13462E]" />
+                </button>
+                <button
+                  type="button"
+                  id="btn-demo-admin"
+                  onClick={() => fillDemoRole('admin')}
+                  className="flex items-center justify-between text-left py-1.5 group cursor-pointer"
+                >
+                  <div>
+                    <p className="text-xs font-semibold text-[#16211B] dark:text-slate-200 group-hover:text-[#13462E]">District Admin</p>
+                    <p className="text-[11px] text-[#647169] font-mono">9000000000 · Officer</p>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#647169] group-hover:text-[#13462E]" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Footer */}
-      <div className="text-center text-xs text-slate-500 py-3 border-t border-slate-800">
-        Government of West Bengal · Department of Agricultural Marketing · Secure Official Gateway
       </div>
     </div>
   )

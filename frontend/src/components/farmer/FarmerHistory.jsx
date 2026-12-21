@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Calendar, MapPin, CheckCircle, FileText, Loader2 } from 'lucide-react'
+import { Calendar, FileText, Loader2 } from 'lucide-react'
 import api from '../../api'
 import { useAuth } from '../../AuthContext'
 import { useTranslation } from '../../i18n'
@@ -11,7 +11,6 @@ export default function FarmerHistory() {
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedInvoiceEntry, setSelectedInvoiceEntry] = useState(null)
-  // Full procurement data (with payment, assay, accepted qty, rate) for the invoice
   const [selectedProcurement, setSelectedProcurement] = useState(null)
   const [loadingInvoice, setLoadingInvoice] = useState(false)
 
@@ -21,8 +20,6 @@ export default function FarmerHistory() {
     }).catch(() => {}).finally(() => setLoading(false))
   }, [])
 
-  // Fetch full procurement details (accepted qty, real rate, payment, assay)
-  // before opening the invoice so numbers match what the operator actually entered.
   const openInvoice = async (entry) => {
     setLoadingInvoice(true)
     setSelectedInvoiceEntry(entry)
@@ -43,73 +40,73 @@ export default function FarmerHistory() {
 
   if (loading) return (
     <div className="space-y-3 animate-pulse">
-      {[1,2,3].map(i => <div key={i} className="h-24 bg-slate-100 rounded-2xl" />)}
+      {[1, 2, 3].map(i => <div key={i} className="h-24 bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC]" />)}
     </div>
   )
 
   if (!entries.length) return (
-    <div className="text-center py-16 text-slate-500">
-      <Calendar className="w-12 h-12 mx-auto mb-3 text-slate-300" />
-      <p className="font-medium">{t('history.empty_title')}</p>
+    <div className="text-center py-16 bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] text-[#526058]">
+      <Calendar className="w-10 h-10 mx-auto mb-3 text-[#8E9991]" />
+      <p className="font-medium text-sm">{t('history.empty_title')}</p>
     </div>
   )
 
   const getStatusLabel = (status) => {
     switch (status) {
-      case 'COMPLETED':
-        return t('queue.status_completed')
-      case 'DEFERRED_SUN_DRYING':
-        return t('queue.status_deferred')
-      case 'REJECTED':
-        return t('queue.status_rejected')
-      case 'CANCELLED':
-        return t('queue.status_cancelled')
-      default:
-        return status
+      case 'COMPLETED': return t('queue.status_completed')
+      case 'DEFERRED_SUN_DRYING': return t('queue.status_deferred')
+      case 'REJECTED': return t('queue.status_rejected')
+      case 'CANCELLED': return t('queue.status_cancelled')
+      default: return status
     }
   }
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-bold text-slate-900">{t('history.title')}</h2>
-      {entries.map(entry => (
-        <div key={entry.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between mb-3">
-            <div>
-              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span className="token-display font-bold text-slate-700">{entry.token}</span>
-                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                  entry.status === 'COMPLETED' ? 'bg-green-100 text-green-700' :
-                  entry.status === 'DEFERRED_SUN_DRYING' ? 'bg-amber-100 text-amber-800' :
-                  'bg-red-100 text-red-600'
-                }`}>{getStatusLabel(entry.status)}</span>
+    <div className="space-y-5">
+      <div>
+        <p className="eyebrow">FARMER PORTAL / RECORDS</p>
+        <h2 className="font-serif text-3xl font-normal text-[#16211B] dark:text-white mt-0.5">
+          {t('history.title')}
+        </h2>
+      </div>
+
+      <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] divide-y divide-[#E2E5DE]">
+        {entries.map(entry => (
+          <div key={entry.id} className="p-5 hover:bg-[#FAF9F5] dark:hover:bg-white/[0.02] transition-colors">
+            <div className="flex items-start justify-between gap-4 mb-2.5">
+              <div>
+                <div className="flex items-center gap-2.5 mb-1 flex-wrap">
+                  <span className="token-display font-bold text-[#16211B] dark:text-white text-sm">{entry.token}</span>
+                  <span className={`text-[11px] px-2 py-0.5 rounded font-semibold ${
+                    entry.status === 'COMPLETED' ? 'status-completed' :
+                    entry.status === 'DEFERRED_SUN_DRYING' ? 'bg-[#F8F0DC] text-[#7C480E] border border-[#E6D5AD]' :
+                    'status-cancelled'
+                  }`}>{getStatusBadgeOrLabel(getStatusLabel(entry.status))}</span>
+                </div>
+                <p className="text-xs text-[#647169]">{translateCentreName(entry.centre_name)}</p>
               </div>
-              <div className="flex items-center gap-1 text-slate-500 text-sm">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>{translateCentreName(entry.centre_name)}</span>
+              <div className="text-right text-xs text-[#647169] shrink-0">
+                {new Date(entry.booked_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
               </div>
             </div>
-            <div className="text-right text-sm text-slate-500">
-              {new Date(entry.booked_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' })}
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-sm pt-2 border-t border-slate-50 flex-wrap gap-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-slate-600 font-medium">
-                {translateCrop(entry.crop)} · {formatNumber(entry.expected_quantity_kg)} {t('common.kg')}
-              </span>
-              {entry.assay_record && (
-                <span className="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">
-                  🔬 {entry.assay_record.grade} ({formatNumber(entry.assay_record.moisture_percentage)}%)
+
+            <div className="flex items-center justify-between text-xs pt-2.5 border-t border-[#EFEFEF] dark:border-white/5 flex-wrap gap-2">
+              <div className="flex items-center gap-2.5 flex-wrap text-[#35413A] dark:text-slate-300">
+                <span className="font-medium">
+                  {translateCrop(entry.crop)} · {formatNumber(entry.expected_quantity_kg)} {t('common.kg')}
                 </span>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
+                {entry.assay_record && (
+                  <span className="text-[11px] bg-[#EAF0EA] text-[#13462E] px-2 py-0.5 rounded border border-[#D4DFD4] font-medium">
+                    {entry.assay_record.grade} ({formatNumber(entry.assay_record.moisture_percentage)}%)
+                  </span>
+                )}
+              </div>
+
               {entry.status === 'COMPLETED' && (
                 <button
                   onClick={() => openInvoice(entry)}
                   disabled={loadingInvoice && selectedInvoiceEntry?.id === entry.id}
-                  className="text-xs bg-green-50 hover:bg-green-100 text-green-800 font-bold px-2.5 py-1 rounded-lg border border-green-200 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                  className="text-xs font-semibold text-[#13462E] dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-60"
                 >
                   {loadingInvoice && selectedInvoiceEntry?.id === entry.id
                     ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -120,10 +117,9 @@ export default function FarmerHistory() {
               )}
             </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
 
-      {/* Invoice Modal for selected completed history entry */}
       {selectedInvoiceEntry && !loadingInvoice && (
         <PrintInvoiceModal
           isOpen={!!selectedInvoiceEntry}
@@ -135,4 +131,8 @@ export default function FarmerHistory() {
       )}
     </div>
   )
+}
+
+function getStatusBadgeOrLabel(text) {
+  return text
 }

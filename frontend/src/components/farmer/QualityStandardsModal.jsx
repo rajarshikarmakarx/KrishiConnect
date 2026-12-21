@@ -472,38 +472,38 @@ export default function QualityStandardsModal({
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white dark:bg-[#0a101d] rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 dark:border-white/10 z-10 animate-slide-up">
+      <div className="relative bg-white dark:bg-[#101B16] rounded shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-[#DFE3DC] z-10 animate-slide-up">
         {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-950 via-[#0b3d27] to-emerald-900 p-5 text-white flex items-start justify-between flex-shrink-0 shadow-md">
+        <div className="bg-[#13462E] p-5 text-white flex items-start justify-between shrink-0 border-b border-[#0E3522]">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-amber-300 shadow-inner shrink-0 mt-0.5">
-              <Award className="w-5 h-5" />
+            <div className="w-9 h-9 rounded bg-white/15 flex items-center justify-center text-emerald-200 shrink-0 mt-0.5">
+              <Award className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-extrabold text-base sm:text-lg tracking-tight font-display">
+                <h3 className="font-serif text-lg sm:text-xl font-normal text-white">
                   {canEdit && (centreName || data.centre_name)
                     ? `${centreName || data.centre_name} Mandi Standards`
                     : t('quality_standards.modal_title')}
                 </h3>
-                <span className="text-[10px] bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold px-2 py-0.5 rounded-full uppercase">
+                <span className="text-[10px] bg-white/15 text-emerald-100 font-semibold px-2 py-0.5 rounded uppercase tracking-wider">
                   {canEdit ? 'Officer Desk' : 'Agmark FAQ'}
                 </span>
                 <button
                   type="button"
                   onClick={() => setOfficerMode(o => !o)}
-                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border transition-all cursor-pointer flex items-center gap-1 ${
+                  className={`text-[10px] font-medium px-2 py-0.5 rounded border transition-colors cursor-pointer flex items-center gap-1 ${
                     canEdit
-                      ? 'bg-amber-400/30 text-amber-200 border-amber-400/50'
+                      ? 'bg-[#9A5B13] text-white border-amber-400/50'
                       : 'bg-white/10 hover:bg-white/20 text-white/90 border-white/20'
                   }`}
                   title="Toggle Officer Edit / Rule Management Mode"
                 >
                   <Sliders className="w-3 h-3" />
-                  <span>{canEdit ? 'ΓÜÖ∩╕Å Officer Mode: Active' : 'Enable Officer Edit Mode'}</span>
+                  <span>{canEdit ? 'Officer Mode: Active' : 'Enable Officer Edit Mode'}</span>
                 </button>
               </div>
-              <p className="text-emerald-200/90 text-xs mt-0.5 font-medium">
+              <p className="text-emerald-200/80 text-xs mt-0.5">
                 {isEditable
                   ? 'Decentralized mandi configuration accommodating local infrastructure readiness & drying capacity'
                   : t('quality_standards.modal_subtitle')}
@@ -512,7 +512,7 @@ export default function QualityStandardsModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 bg-white/10 hover:bg-white/20 rounded-full text-white/90 hover:text-white transition-colors cursor-pointer shrink-0 ml-2"
+            className="p-1.5 hover:bg-white/10 rounded text-emerald-100 hover:text-white transition-colors cursor-pointer shrink-0 ml-2"
             aria-label={t('common.close')}
           >
             <X className="w-5 h-5" />

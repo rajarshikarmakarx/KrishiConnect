@@ -188,19 +188,19 @@ export default function MandiRouteMap({
   }, [mandiName])
 
   return (
-    <div className={`bg-white rounded-2xl border border-green-200/80 shadow-sm overflow-hidden transition-all duration-300 ${className}`}>
+    <div className={`bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] overflow-hidden transition-all duration-200 ${className}`}>
       {/* Header Bar */}
-      <div className="bg-gradient-to-r from-emerald-800 via-green-800 to-emerald-900 text-white p-4 sm:p-4.5">
+      <div className="bg-[#13462E] text-white p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 bg-white/15 rounded-xl flex items-center justify-center text-green-200 shrink-0 border border-white/20 shadow-inner">
-              <Navigation className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-amber-300 animate-pulse" />
+            <div className="w-8 h-8 bg-white/15 rounded flex items-center justify-center text-emerald-200 shrink-0">
+              <Navigation className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-sm sm:text-base leading-tight truncate">
+              <h3 className="font-semibold text-sm leading-tight truncate">
                 {t('map.title')}
               </h3>
-              <p className="text-green-200/90 text-xs truncate mt-0.5">
+              <p className="text-emerald-200/80 text-xs truncate mt-0.5">
                 {translateLocation(`${farmerVillage || bioLocation.village}, ${farmerDistrict || bioLocation.district}`)} ➔ {translateCentreName(mandiName)}
               </p>
             </div>
@@ -210,7 +210,7 @@ export default function MandiRouteMap({
             <button
               type="button"
               onClick={() => setIsExpanded(prev => !prev)}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer border border-white/15"
+              className="p-1.5 sm:px-2.5 sm:py-1 rounded bg-white/10 hover:bg-white/20 text-white text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer"
               aria-label={isExpanded ? t('map.hide_route') : t('map.view_route')}
             >
               <span className="hidden sm:inline">{isExpanded ? t('map.hide_route') : t('map.view_route')}</span>

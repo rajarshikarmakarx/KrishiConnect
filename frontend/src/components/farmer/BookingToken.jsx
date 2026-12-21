@@ -1,4 +1,4 @@
-import { CheckCircle, MapPin, Clock } from 'lucide-react'
+import { CheckCircle, MapPin, Clock, ArrowRight } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 import { useAuth } from '../../AuthContext'
 import MandiRouteMap from './MandiRouteMap'
@@ -8,33 +8,62 @@ export default function BookingToken({ entry, onContinue }) {
   const { t, translateCrop, translateCentreName, formatTimeSlot, formatNumber } = useTranslation()
 
   return (
-    <div className="space-y-4 animate-slide-up">
-      <div className="bg-white rounded-2xl border border-green-200 shadow-sm overflow-hidden">
-        <div className="bg-green-700 text-white px-5 py-4 text-center">
-          <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-200" />
-          <h2 className="font-bold text-lg">{t('token.booking_confirmed')}</h2>
+    <div className="space-y-5 animate-slide-up">
+      <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] overflow-hidden">
+        <div className="bg-[#13462E] text-white px-6 py-4 flex items-center justify-between">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.12em] text-emerald-200/80 font-semibold">
+              SLOT RESERVATION
+            </p>
+            <h2 className="font-serif text-2xl font-normal text-white mt-0.5">
+              {t('token.booking_confirmed')}
+            </h2>
+          </div>
+          <CheckCircle className="w-7 h-7 text-emerald-300 shrink-0" />
         </div>
-        <div className="p-6 text-center">
-          <p className="text-slate-500 text-sm mb-3 uppercase tracking-wider font-semibold">{t('token.your_queue_token')}</p>
-          <div className="token-display text-4xl sm:text-7xl font-bold text-green-800 mb-4 py-4 px-2 bg-green-50 rounded-2xl border-2 border-green-200 truncate">
-            {entry.token}
-          </div>
-          <div className="space-y-2 text-sm text-slate-600 mb-6">
-            <div className="flex items-center justify-center gap-2">
-              <MapPin className="w-4 h-4 text-slate-400" />
-              <span>{translateCentreName(entry.centre_name)}</span>
+
+        <div className="p-6 text-center space-y-5">
+          <div>
+            <p className="eyebrow mb-2">{t('token.your_queue_token')}</p>
+            <div className="token-display text-4xl sm:text-6xl font-bold text-[#13462E] dark:text-emerald-300 py-5 px-4 bg-[#EAF0EA] dark:bg-[#15241D] rounded border border-[#D4DFD4] tabular-nums">
+              {entry.token}
             </div>
-            <div className="flex items-center justify-center gap-2">
-              <Clock className="w-4 h-4 text-slate-400" />
-              <span>{formatTimeSlot(entry.slot_start_time, entry.slot_end_time)}</span>
-            </div>
-            <p><span className="font-medium">{translateCrop(entry.crop)}</span> · {formatNumber(entry.expected_quantity_kg)} {t('common.kg')}</p>
           </div>
-          <button id="btn-view-queue" onClick={onContinue} className="btn-primary w-full cursor-pointer">{t('token.view_live_queue')}</button>
+
+          <div className="grid sm:grid-cols-3 gap-3 text-left border-t border-b border-[#E2E5DE] py-4 text-xs">
+            <div className="flex items-start gap-2">
+              <MapPin className="w-4 h-4 text-[#13462E] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-[#647169]">Centre</p>
+                <p className="font-semibold text-[#16211B] dark:text-white mt-0.5">{translateCentreName(entry.centre_name)}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <Clock className="w-4 h-4 text-[#13462E] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-[#647169]">Window</p>
+                <p className="font-semibold text-[#16211B] dark:text-white mt-0.5">{formatTimeSlot(entry.slot_start_time, entry.slot_end_time)}</p>
+              </div>
+            </div>
+            <div>
+              <p className="text-[#647169]">Produce</p>
+              <p className="font-semibold text-[#16211B] dark:text-white mt-0.5">
+                {translateCrop(entry.crop)} · {formatNumber(entry.expected_quantity_kg)} {t('common.kg')}
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="btn-view-queue"
+            onClick={onContinue}
+            className="btn-primary w-full flex items-center justify-center gap-2 text-sm"
+          >
+            <span>{t('token.view_live_queue')}</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
-      {/* Interactive Mandi Routing Window */}
       <MandiRouteMap
         centre={entry}
         farmerVillage={user?.village}

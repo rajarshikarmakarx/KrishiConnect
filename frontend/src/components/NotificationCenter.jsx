@@ -1,31 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { Bell, CheckCheck, Trash2, X, AlertTriangle, CheckCircle2, Clock, Sparkles, Activity, FileText } from 'lucide-react'
+import { Bell, CheckCheck, Trash2, X, AlertTriangle, CheckCircle2, Clock, Sparkles, Activity } from 'lucide-react'
 import { useNotifications } from '../NotificationContext'
 import { useTranslation } from '../i18n'
 
-export default function NotificationCenter({ className = '', dark = false, headerVariant = false }) {
+export default function NotificationCenter({ className = '', dark = false, headerVariant = false, labelPrefix = 'Alerts' }) {
   const { t, formatNumber } = useTranslation()
   const { notifications, unreadCount, markAsRead, markAllAsRead, removeNotification, clearAll } = useNotifications()
   const [isOpen, setIsOpen] = useState(false)
-  const [filter, setFilter] = useState('all') // 'all' | 'unread'
+  const [filter, setFilter] = useState('all')
   const dropdownRef = useRef(null)
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsOpen(false)
       }
     }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside)
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
+    if (isOpen) document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [isOpen])
 
-  // Filtered notifications
   const displayedNotifications = filter === 'unread'
     ? notifications.filter((n) => !n.read)
     : notifications
@@ -50,74 +44,66 @@ export default function NotificationCenter({ className = '', dark = false, heade
   const getIcon = (type) => {
     switch (type) {
       case 'queue':
-        return <Clock className="w-4 h-4 text-emerald-600" />
+        return <Clock className="w-3.5 h-3.5 text-[#13462E]" />
       case 'assay':
-        return <Activity className="w-4 h-4 text-blue-600" />
+        return <Activity className="w-3.5 h-3.5 text-blue-700" />
       case 'payment':
-        return <CheckCircle2 className="w-4 h-4 text-green-600" />
+        return <CheckCircle2 className="w-3.5 h-3.5 text-[#13462E]" />
       case 'alert':
-        return <AlertTriangle className="w-4 h-4 text-amber-600" />
+        return <AlertTriangle className="w-3.5 h-3.5 text-[#9A5B13]" />
       case 'success':
-        return <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+        return <CheckCircle2 className="w-3.5 h-3.5 text-[#13462E]" />
       default:
-        return <Sparkles className="w-4 h-4 text-blue-600" />
+        return <Sparkles className="w-3.5 h-3.5 text-[#13462E]" />
     }
   }
 
   const getIconBg = (type) => {
     switch (type) {
-      case 'queue':
-        return 'bg-emerald-50 border-emerald-200'
+      case 'alert':
+        return 'bg-[#F8F0DC] border-[#E6D5AD]'
       case 'assay':
         return 'bg-blue-50 border-blue-200'
-      case 'payment':
-        return 'bg-green-50 border-green-200'
-      case 'alert':
-        return 'bg-amber-50 border-amber-200'
-      case 'success':
-        return 'bg-emerald-50 border-emerald-200'
       default:
-        return 'bg-blue-50 border-blue-200'
+        return 'bg-[#EAF0EA] border-[#D4DFD4]'
     }
   }
 
-  // Check if the trigger button sits on a dark/green header
   const isDarkHeader = dark || headerVariant
 
   return (
     <div className={`relative ${className}`} ref={dropdownRef}>
-      {/* Bell Trigger Button */}
       <button
         id="btn-notification-bell"
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Notifications"
-        className={`relative p-1.5 sm:p-2.5 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 cursor-pointer shrink-0 active:scale-95 ${
+        className={`relative px-2 py-1.5 rounded text-xs font-medium transition-colors cursor-pointer shrink-0 flex items-center gap-1.5 ${
           isDarkHeader
-            ? 'text-white/90 hover:text-white bg-white/10 hover:bg-white/20 border border-white/20 shadow-xs backdrop-blur-sm'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/80 bg-white'
-        } ${isOpen ? (isDarkHeader ? 'bg-white/25 text-white ring-2 ring-white/30' : 'bg-slate-100 text-slate-900 ring-2 ring-slate-200') : ''}`}
+            ? 'text-emerald-100 hover:text-white hover:bg-white/10'
+            : 'text-[#35413A] hover:text-[#16211B] hover:bg-[#F2F3EE] border border-[#DFE3DC] bg-white'
+        }`}
       >
-        <Bell className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+        <Bell className="w-3.5 h-3.5 sm:hidden" />
+        <span className="hidden sm:inline">
+          {labelPrefix} {unreadCount > 0 ? `(${formatNumber(unreadCount)})` : notifications.length > 0 ? `(${formatNumber(notifications.length)})` : ''}
+        </span>
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4.5 min-w-[18px] px-1 items-center justify-center rounded-full bg-amber-500 text-[10px] font-extrabold text-white shadow-md ring-2 ring-emerald-800">
-            {unreadCount > 99 ? '99+' : formatNumber(unreadCount)}
-            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" />
+          <span className="sm:hidden inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-[#C4953F] text-[10px] font-bold text-white">
+            {formatNumber(unreadCount)}
           </span>
         )}
       </button>
 
-      {/* Popover Dropdown Panel */}
       {isOpen && (
         <div
-          className="absolute right-0 mt-2 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#0a101d] text-slate-900 dark:text-white z-50 overflow-hidden transform transition-all animate-fade-in origin-top-right"
+          className="absolute right-0 mt-2 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 rounded shadow-xl border border-[#DFE3DC] bg-white dark:bg-[#101B16] text-[#16211B] dark:text-white z-50 overflow-hidden animate-fade-in origin-top-right"
         >
-          {/* Header */}
-          <div className="px-4 py-3 border-b border-slate-100 dark:border-white/10 bg-slate-50/90 dark:bg-white/5 flex items-center justify-between">
+          <div className="px-4 py-3 border-b border-[#E2E5DE] bg-[#FAF9F5] dark:bg-[#0D1712] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-white">{t('notifications.center_title')}</span>
+              <span className="font-semibold text-sm text-[#16211B] dark:text-white">{t('notifications.center_title')}</span>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-green-100 dark:bg-emerald-500/20 text-green-800 dark:text-emerald-300 border border-green-200 dark:border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#EAF0EA] text-[#13462E] border border-[#D4DFD4]">
                   {t('notifications.new_count', { count: unreadCount })}
                 </span>
               )}
@@ -129,7 +115,7 @@ export default function NotificationCenter({ className = '', dark = false, heade
                   type="button"
                   onClick={markAllAsRead}
                   title={t('notifications.mark_all_read')}
-                  className="px-2 py-1 rounded-lg text-xs font-semibold text-green-700 dark:text-emerald-400 hover:bg-green-50 dark:hover:bg-white/5 transition-colors flex items-center gap-1 cursor-pointer"
+                  className="px-2 py-1 rounded text-xs font-medium text-[#13462E] dark:text-emerald-300 hover:bg-[#EAF0EA] dark:hover:bg-white/5 transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{t('notifications.mark_all_read')}</span>
@@ -140,7 +126,7 @@ export default function NotificationCenter({ className = '', dark = false, heade
                   type="button"
                   onClick={clearAll}
                   title={t('notifications.clear_all')}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                  className="p-1.5 rounded text-[#647169] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -148,23 +134,22 @@ export default function NotificationCenter({ className = '', dark = false, heade
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                className="p-1.5 rounded text-[#647169] hover:text-[#16211B] hover:bg-[#EAECE6] transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Filter Tabs */}
           {notifications.length > 0 && (
-            <div className="flex px-3 py-1.5 border-b border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <div className="flex px-3 py-1.5 border-b border-[#E2E5DE] bg-[#FAF9F5]/60 text-xs font-medium text-[#526058] gap-1">
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded transition-colors cursor-pointer ${
                   filter === 'all'
-                    ? 'bg-white dark:bg-[#0e1626] text-slate-900 dark:text-white font-bold shadow-xs border border-slate-200/70 dark:border-white/10'
-                    : 'hover:text-slate-700 dark:hover:text-slate-200'
+                    ? 'bg-white dark:bg-[#15241D] text-[#16211B] dark:text-white font-semibold border border-[#DFE3DC]'
+                    : 'hover:text-[#16211B]'
                 }`}
               >
                 {t('notifications.tab_all', { count: notifications.length })}
@@ -172,10 +157,10 @@ export default function NotificationCenter({ className = '', dark = false, heade
               <button
                 type="button"
                 onClick={() => setFilter('unread')}
-                className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded transition-colors cursor-pointer ${
                   filter === 'unread'
-                    ? 'bg-white dark:bg-[#0e1626] text-slate-900 dark:text-white font-bold shadow-xs border border-slate-200/70 dark:border-white/10'
-                    : 'hover:text-slate-700 dark:hover:text-slate-200'
+                    ? 'bg-white dark:bg-[#15241D] text-[#16211B] dark:text-white font-semibold border border-[#DFE3DC]'
+                    : 'hover:text-[#16211B]'
                 }`}
               >
                 {t('notifications.tab_unread', { count: unreadCount })}
@@ -183,17 +168,16 @@ export default function NotificationCenter({ className = '', dark = false, heade
             </div>
           )}
 
-          {/* Notification List */}
-          <div className="max-h-[340px] overflow-y-auto divide-y divide-slate-100 dark:divide-white/5">
+          <div className="max-h-[340px] overflow-y-auto divide-y divide-[#EFEFEF] dark:divide-white/5">
             {displayedNotifications.length === 0 ? (
               <div className="py-10 px-4 text-center">
-                <div className="w-11 h-11 mx-auto mb-2.5 rounded-2xl flex items-center justify-center bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-400">
-                  <Bell className="w-5 h-5 opacity-40" />
+                <div className="w-10 h-10 mx-auto mb-2.5 rounded flex items-center justify-center bg-[#FAF9F5] border border-[#DFE3DC] text-[#647169]">
+                  <Bell className="w-4 h-4 opacity-50" />
                 </div>
-                <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                <p className="text-sm font-semibold text-[#16211B] dark:text-slate-200">
                   {filter === 'unread' ? t('notifications.empty_unread_title') : t('notifications.empty_all_title')}
                 </p>
-                <p className="text-xs text-slate-400 mt-1 max-w-[240px] mx-auto leading-relaxed">
+                <p className="text-xs text-[#647169] mt-1 max-w-[240px] mx-auto leading-relaxed">
                   {filter === 'unread'
                     ? t('notifications.empty_unread_desc')
                     : t('notifications.empty_all_desc')}
@@ -206,47 +190,31 @@ export default function NotificationCenter({ className = '', dark = false, heade
                   onClick={() => !n.read && markAsRead(n.id)}
                   className={`px-3.5 py-3 text-left transition-colors cursor-pointer group flex items-start gap-3 ${
                     n.read
-                      ? 'bg-white dark:bg-[#0a101d] hover:bg-slate-50 dark:hover:bg-white/5 text-slate-600 dark:text-slate-400'
-                      : 'bg-green-50/50 dark:bg-emerald-950/30 hover:bg-green-50/80 dark:hover:bg-emerald-950/50 text-slate-900 dark:text-white'
+                      ? 'bg-white dark:bg-[#101B16] hover:bg-[#FAF9F5] text-[#526058]'
+                      : 'bg-[#F2F5F0] dark:bg-[#15241D] hover:bg-[#EAF0EA] text-[#16211B]'
                   }`}
                 >
-                  {/* Category Icon */}
-                  <div
-                    className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${getIconBg(
-                      n.type
-                    )}`}
-                  >
+                  <div className={`w-7 h-7 rounded border flex items-center justify-center shrink-0 mt-0.5 ${getIconBg(n.type)}`}>
                     {getIcon(n.type)}
                   </div>
 
-                  {/* Body */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
-                      <p
-                        className={`text-xs truncate ${
-                          n.read
-                            ? 'text-slate-700 dark:text-slate-300 font-semibold'
-                            : 'text-slate-900 dark:text-white font-bold'
-                        }`}
-                      >
+                      <p className={`text-xs truncate ${n.read ? 'font-medium' : 'font-semibold text-[#16211B] dark:text-white'}`}>
                         {n.title}
                       </p>
-                      <span className="text-[10px] text-slate-400 shrink-0 font-medium">
+                      <span className="text-[10px] text-[#647169] shrink-0">
                         {formatTimeAgo(n.timestamp)}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-[#526058] dark:text-slate-400 mt-0.5 leading-relaxed line-clamp-2">
                       {n.message}
                     </p>
                   </div>
 
-                  {/* Actions / Dot */}
                   <div className="shrink-0 flex items-center gap-1 self-center">
                     {!n.read && (
-                      <span
-                        className="w-2 h-2 rounded-full bg-green-600 shrink-0"
-                        title={t('notifications.unread_dot')}
-                      />
+                      <span className="w-2 h-2 rounded-full bg-[#13462E] shrink-0" title={t('notifications.unread_dot')} />
                     )}
                     <button
                       type="button"
@@ -255,7 +223,7 @@ export default function NotificationCenter({ className = '', dark = false, heade
                         removeNotification(n.id)
                       }}
                       title={t('notifications.remove_notification')}
-                      className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-500 transition-opacity cursor-pointer"
+                      className="opacity-0 group-hover:opacity-100 p-1 text-[#647169] hover:text-red-600 transition-opacity cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -265,11 +233,10 @@ export default function NotificationCenter({ className = '', dark = false, heade
             )}
           </div>
 
-          {/* Footer status */}
-          <div className="px-4 py-2 border-t border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-[11px] flex items-center justify-between font-mono text-slate-500 dark:text-slate-400">
+          <div className="px-4 py-2 border-t border-[#E2E5DE] bg-[#FAF9F5] dark:bg-[#0D1712] text-[11px] flex items-center justify-between font-mono text-[#647169]">
             <span>{t('notifications.ingest_active')}</span>
-            <span className="flex items-center gap-1.5 text-green-700 dark:text-emerald-400 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 dark:bg-emerald-400 animate-pulse" />
+            <span className="flex items-center gap-1.5 text-[#13462E] dark:text-emerald-400 font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#237A50]" />
               {t('notifications.connected')}
             </span>
           </div>

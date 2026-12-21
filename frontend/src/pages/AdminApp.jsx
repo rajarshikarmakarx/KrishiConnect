@@ -2,15 +2,12 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../AuthContext'
 import { useNotifications } from '../NotificationContext'
 import {
-  Wheat, Users, Clock, Package, IndianRupee, TrendingUp, RefreshCw,
-  LogOut, ShieldCheck, ChevronDown, CheckCircle, Cpu,
-  Scale, FileText, ArrowDownRight, Server, Info, Sparkles,
-  Zap, BarChart3, AlertTriangle, Building2, Search, Filter,
-  Calendar, AlertCircle, X
+  Clock, RefreshCw, LogOut, ShieldCheck, ChevronDown, CheckCircle,
+  Zap, AlertTriangle, Search, AlertCircle, X, Sprout
 } from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, LineChart, Line, Legend
+  PieChart, Pie, Cell, AreaChart, Area
 } from 'recharts'
 import toast from 'react-hot-toast'
 import api from '../api'
@@ -18,54 +15,14 @@ import NotificationCenter from '../components/NotificationCenter'
 import ThemeToggle from '../components/ThemeToggle'
 import { useAdminQueue } from '../hooks/useRealtimeQueue'
 
-const COLORS = ['#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#8b5cf6']
-
-function KpiCard({ icon: Icon, label, value, sub, color = 'green' }) {
-  const ring = {
-    green: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30',
-    amber: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30',
-    blue: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30',
-    slate: 'bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10',
-    emerald: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
-  }
+function KpiCell({ label, value, sub, valueColor = 'text-[#16211B] dark:text-white' }) {
   return (
-    <div className="bg-white dark:bg-[#0a101d] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-white/10 shadow-sm flex items-start gap-3.5 transition-all">
-      <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${ring[color] || ring.green}`}>
-        <Icon className="w-5 h-5" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-2xl font-bold font-display text-slate-900 dark:text-white truncate">{value}</p>
-        <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 truncate">{label}</p>
-        {sub && <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">{sub}</p>}
-      </div>
-    </div>
-  )
-}
-
-function CentreRow({ centre }) {
-  const pct = Math.min(100, Math.round((centre.currently_waiting / 30) * 100))
-  return (
-    <div className="flex items-center gap-4 py-3 border-b border-slate-100 dark:border-white/5 last:border-0">
-      <div className="flex-1 min-w-0">
-        <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm truncate">{centre.centre_name}</p>
-        <div className="w-full bg-slate-100 dark:bg-white/10 h-2 rounded-full overflow-hidden mt-1.5">
-          <div className="bg-emerald-600 dark:bg-emerald-500 h-full rounded-full transition-all" style={{ width: `${pct}%` }} />
-        </div>
-      </div>
-      <div className="grid grid-cols-3 gap-3 text-center text-xs flex-shrink-0">
-        <div>
-          <p className="font-bold text-slate-800 dark:text-slate-200">{centre.currently_waiting}</p>
-          <p className="text-[10px] text-slate-400">Waiting</p>
-        </div>
-        <div>
-          <p className="font-bold text-emerald-700 dark:text-emerald-400">{centre.today_served}</p>
-          <p className="text-[10px] text-slate-400">Served</p>
-        </div>
-        <div>
-          <p className="font-bold text-amber-600 dark:text-amber-400">~{Math.round(centre.avg_wait_minutes)}m</p>
-          <p className="text-[10px] text-slate-400">Avg Wait</p>
-        </div>
-      </div>
+    <div className="px-5 py-4 min-w-0">
+      <p className={`text-2xl sm:text-[1.65rem] font-semibold tabular-nums leading-tight truncate ${valueColor}`}>
+        {value}
+      </p>
+      <p className="text-xs text-[#526058] dark:text-slate-300 mt-1 truncate">{label}</p>
+      {sub && <p className="text-[11px] text-[#8E9991] mt-0.5 truncate">{sub}</p>}
     </div>
   )
 }
@@ -77,179 +34,145 @@ function SOSAuditModal({ record, onClose, onApprove, onReject, actionLoadingId }
   const isRejected = record.sos_status === 'REJECTED'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
-      <div className="bg-white dark:bg-[#0a101d] border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-amber-500/15 via-amber-600/5 to-transparent border-b border-slate-100 dark:border-white/5 flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
-              <Zap className="w-5 h-5 fill-current" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-fade-in">
+      <div className="bg-white dark:bg-[#101B16] border border-[#DFE3DC] rounded shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="p-5 bg-[#13462E] text-white border-b border-[#0E3522] flex items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-white/15 text-white font-mono">
+                Token {record.token}
+              </span>
+              <span className="text-xs text-emerald-200/80 font-mono">Queue #{record.id}</span>
+              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded uppercase ${
+                isPending ? 'bg-[#9A5B13] text-white' :
+                isApproved ? 'bg-white text-[#13462E]' :
+                'bg-red-600 text-white'
+              }`}>
+                {isPending ? 'SOS Pending' : isApproved ? 'SOS Authorized' : 'SOS Declined'}
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500 text-white font-mono shadow-2xs">
-                  Token {record.token}
-                </span>
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono">
-                  Queue ID #{record.id}
-                </span>
-                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase border ${
-                  isPending ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/40' :
-                  isApproved ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40' :
-                  'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border-red-300 dark:border-red-500/40'
-                }`}>
-                  {isPending ? '⏳ SOS PENDING REVIEW' : isApproved ? '✓ SOS AUTHORIZED' : '✕ SOS DECLINED'}
-                </span>
-              </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white font-display mt-1">
-                *SOS - Priority Queueing & Statutory Pleading Record
-              </h3>
-            </div>
+            <h3 className="font-serif text-xl font-normal text-white mt-1.5">
+              SOS Priority Queueing &amp; Statutory Pleading Record
+            </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+            className="p-1.5 text-emerald-100 hover:text-white hover:bg-white/10 rounded transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Body */}
         <div className="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
-          {/* Statutory Pleading Justification */}
-          <div className={`p-4 rounded-2xl border space-y-2 ${
-            isPending ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-300 dark:border-amber-500/40' :
-            isApproved ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-300/80 dark:border-emerald-500/30' :
-            'bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10'
+          <div className={`p-4 rounded border space-y-1.5 ${
+            isPending ? 'bg-[#F8F0DC] border-[#E6D5AD]' :
+            isApproved ? 'bg-[#EAF0EA] border-[#D4DFD4]' :
+            'bg-[#FAF9F5] border-[#E2E5DE]'
           }`}>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                Statutory Pleading Justification (Assayer Plea)
-              </span>
-              <span className="text-[10px] font-mono bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2.5 py-0.5 rounded-full font-bold">
-                Permanently Sealed
-              </span>
+              <span className="eyebrow text-[#9A5B13]">Assayer Statutory Plea</span>
+              <span className="text-[10px] font-mono text-[#647169]">Permanently Sealed</span>
             </div>
-            <p className="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
+            <p className="text-sm font-medium text-[#16211B] dark:text-white leading-relaxed">
               "{record.bump_reason || record.sos_reason || 'Priority intake requested per gate assayer emergency inspection.'}"
             </p>
           </div>
 
-          {/* Rejection Note if Rejected */}
           {isRejected && record.sos_rejection_reason && (
-            <div className="p-4 rounded-2xl bg-red-50/90 dark:bg-red-950/30 border border-red-300 dark:border-red-500/30 space-y-1.5">
-              <span className="text-xs font-bold text-red-800 dark:text-red-400 uppercase tracking-wider flex items-center gap-1.5">
-                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+            <div className="p-4 rounded bg-red-50 border border-red-200 space-y-1">
+              <span className="text-xs font-semibold text-red-800 flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5" />
                 District Administration Denial Reason
               </span>
-              <p className="text-xs text-red-900 dark:text-red-200 font-medium leading-relaxed">
-                "{record.sos_rejection_reason}"
-              </p>
+              <p className="text-xs text-red-900">"{record.sos_rejection_reason}"</p>
             </div>
           )}
 
-          {/* Details Grid */}
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3.5 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-200/70 dark:border-white/10">
-              <span className="text-slate-400 block mb-0.5 text-[11px] font-medium">Farmer Information</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block text-sm">{record.farmer_name}</span>
-              <span className="text-slate-500 font-mono text-xs">{record.farmer_mobile} · {record.farmer_village || 'District'}</span>
+            <div className="p-3.5 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#E2E5DE]">
+              <span className="text-[#647169] block mb-0.5 text-[11px]">Farmer Information</span>
+              <span className="font-semibold text-[#16211B] dark:text-white block text-sm">{record.farmer_name}</span>
+              <span className="text-[#647169] font-mono">{record.farmer_mobile} · {record.farmer_village || 'District'}</span>
             </div>
-            <div className="p-3.5 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-200/70 dark:border-white/10">
-              <span className="text-slate-400 block mb-0.5 text-[11px] font-medium">Procurement Centre</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200 block text-sm">{record.centre_name}</span>
-              <span className="text-slate-500 text-xs">Produce: <strong>{record.crop}</strong> ({record.expected_quantity_kg} kg)</span>
-            </div>
-          </div>
-
-          {/* Timing Comparison */}
-          <div className="p-4 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-200/70 dark:border-white/10 space-y-3">
-            <h4 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
-              Slot Timing vs SOS Authorization Timeline
-            </h4>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="p-2.5 bg-white dark:bg-[#0e1626] rounded-xl border border-slate-200/70 dark:border-white/10">
-                <span className="text-[10px] text-slate-400 block">Scheduled Slot</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200 text-xs sm:text-sm">{record.slot_time || record.slot_start || 'Standard Slot'}</span>
-              </div>
-              <div className="p-2.5 bg-white dark:bg-[#0e1626] rounded-xl border border-slate-200/70 dark:border-white/10">
-                <span className="text-[10px] text-slate-400 block">SOS Pleading Time</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400 text-xs sm:text-sm">
-                  {record.sos_requested_at ? new Date(record.sos_requested_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : (record.bumped_at ? new Date(record.bumped_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Earlier')}
-                </span>
-              </div>
-              <div className="p-2.5 bg-white dark:bg-[#0e1626] rounded-xl border border-slate-200/70 dark:border-white/10">
-                <span className="text-[10px] text-slate-400 block">Advance Intake Lead</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm">
-                  {record.early_lead_minutes ? `${record.early_lead_minutes}m ahead of slot` : 'Dispatched Ahead'}
-                </span>
-              </div>
+            <div className="p-3.5 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#E2E5DE]">
+              <span className="text-[#647169] block mb-0.5 text-[11px]">Procurement Centre</span>
+              <span className="font-semibold text-[#16211B] dark:text-white block text-sm">{record.centre_name}</span>
+              <span className="text-[#526058]">{record.crop} ({record.expected_quantity_kg} kg)</span>
             </div>
           </div>
 
-          {/* Pleading & Authorization Attribution */}
+          <div className="grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="p-3 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#E2E5DE]">
+              <span className="text-[11px] text-[#647169] block">Scheduled Slot</span>
+              <span className="font-semibold mt-0.5 block">{record.slot_time || record.slot_start || 'Standard Slot'}</span>
+            </div>
+            <div className="p-3 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#E2E5DE]">
+              <span className="text-[11px] text-[#647169] block">SOS Pleading Time</span>
+              <span className="font-semibold text-[#9A5B13] mt-0.5 block">
+                {record.sos_requested_at ? new Date(record.sos_requested_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : (record.bumped_at ? new Date(record.bumped_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Earlier')}
+              </span>
+            </div>
+            <div className="p-3 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#E2E5DE]">
+              <span className="text-[11px] text-[#647169] block">Advance Lead</span>
+              <span className="font-semibold text-[#13462E] mt-0.5 block">
+                {record.early_lead_minutes ? `${record.early_lead_minutes}m ahead` : 'Dispatched Ahead'}
+              </span>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3.5 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-200/70 dark:border-white/10">
-              <span className="text-[10px] text-slate-400 block uppercase font-bold">Gate Assayer Pleading</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200 text-sm">{record.sos_requested_by_name || record.bumped_by_name || 'Gate Assayer'}</span>
-              <span className="text-[11px] text-slate-500 block">Role: Certified Gate Assayer / Mandi Operator</span>
+            <div className="p-3.5 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#E2E5DE]">
+              <span className="text-[10px] text-[#647169] block uppercase tracking-wider font-semibold">Gate Assayer Pleading</span>
+              <span className="font-semibold text-[#16211B] dark:text-white text-sm mt-0.5 block">
+                {record.sos_requested_by_name || record.bumped_by_name || 'Gate Assayer'}
+              </span>
             </div>
-            <div className="p-3.5 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+            <div className="p-3.5 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#E2E5DE] flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-slate-400 block uppercase font-bold">District Administrator Action</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200 text-sm">
-                  {record.sos_approved_by_name || (isApproved ? 'District Administrator' : (isPending ? 'Pending Discretion' : 'District Administrator'))}
+                <span className="text-[10px] text-[#647169] block uppercase tracking-wider font-semibold">District Administrator</span>
+                <span className="font-semibold text-[#16211B] dark:text-white text-sm mt-0.5 block">
+                  {record.sos_approved_by_name || (isPending ? 'Pending Discretion' : 'District Administrator')}
                 </span>
-                <span className="text-[11px] text-slate-500 block">Role: District Supervisory Authority</span>
               </div>
               {isApproved && (
-                <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-[10px] font-bold flex items-center gap-1 shadow-2xs">
-                  <CheckCircle className="w-3.5 h-3.5" /> Sealed
+                <span className="px-2 py-0.5 rounded bg-[#EAF0EA] text-[#13462E] border border-[#D4DFD4] text-[10px] font-semibold">
+                  Sealed
                 </span>
               )}
             </div>
           </div>
 
-          {/* Legal Notice */}
-          <div className="p-3 bg-blue-50 dark:bg-blue-950/20 rounded-xl border border-blue-200 dark:border-blue-500/30 text-[11px] text-blue-800 dark:text-blue-300 leading-relaxed">
-            <span className="font-bold">Statutory Governance Note (Rule 14-B):</span> Mandi Gate Assayers submit SOS priority pleadings under contingency criteria. The District Administrator exercises sole discretionary review to approve or decline fast-track queue jumps to ensure statutory fairness and prevent malpractice.
+          <div className="p-3.5 bg-[#F8F0DC] rounded border border-[#E6D5AD] text-xs text-[#5F360A] leading-relaxed">
+            <strong>Statutory Governance Note (Rule 14-B):</strong> Mandi Gate Assayers submit SOS priority pleadings under contingency criteria. The District Administrator exercises sole discretionary review to approve or decline fast-track queue jumps.
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-slate-100 dark:border-white/5 flex items-center justify-between gap-3">
+        <div className="p-4 border-t border-[#E2E5DE] flex items-center justify-between gap-3 bg-[#FAF9F5] dark:bg-[#0D1712]">
           {isPending ? (
             <div className="flex items-center gap-2 w-full justify-between">
-              <span className="text-xs text-amber-700 dark:text-amber-400 font-medium">
-                District Administrator Discretion Required
-              </span>
+              <span className="text-xs text-[#9A5B13] font-medium">District Administrator Discretion Required</span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => onReject(record)}
                   disabled={actionLoadingId === record.id}
-                  className="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30 text-xs font-bold cursor-pointer transition-colors"
+                  className="px-4 py-2 rounded bg-white hover:bg-red-50 text-red-700 border border-red-200 text-xs font-medium cursor-pointer"
                 >
-                  ✕ Decline (Reject)
+                  Decline
                 </button>
                 <button
                   onClick={() => onApprove(record)}
                   disabled={actionLoadingId === record.id}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition-colors flex items-center gap-1.5 shadow-sm"
+                  className="btn-primary px-4 py-2 text-xs flex items-center gap-1.5"
                 >
                   {actionLoadingId === record.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
-                  <span>✓ Allow SOS (Approve)</span>
+                  <span>Allow SOS</span>
                 </button>
               </div>
             </div>
           ) : (
             <div className="flex justify-end w-full">
-              <button
-                onClick={onClose}
-                className="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
-              >
-                Close Audit Record
+              <button onClick={onClose} className="btn-primary px-5 py-2 text-xs">
+                Close Record
               </button>
             </div>
           )}
@@ -264,34 +187,30 @@ function RejectSOSModal({ entry, onClose, onConfirm, loading }) {
   if (!entry) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
-      <div className="bg-white dark:bg-[#0a101d] border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col p-6 space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center border border-red-200 dark:border-red-500/30 shrink-0">
-              <AlertTriangle className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 dark:text-white text-base font-display">
-                Decline SOS Priority Pleading
-              </h3>
-              <p className="text-xs text-slate-500">
-                Token {entry.token} · {entry.farmer_name} ({entry.centre_name})
-              </p>
-            </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-fade-in">
+      <div className="bg-white dark:bg-[#101B16] border border-[#DFE3DC] rounded shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E2E5DE] pb-3">
+          <div>
+            <p className="eyebrow text-red-700">DISTRICT DISCRETION</p>
+            <h3 className="font-serif text-xl font-normal text-[#16211B] dark:text-white mt-0.5">
+              Decline SOS Priority Pleading
+            </h3>
+            <p className="text-xs text-[#647169] mt-0.5">
+              Token {entry.token} · {entry.farmer_name} ({entry.centre_name})
+            </p>
           </div>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg cursor-pointer">
+          <button onClick={onClose} className="p-1 text-[#647169] hover:text-[#16211B] cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-3 bg-amber-50/80 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-500/30 text-xs">
-          <span className="font-bold text-amber-800 dark:text-amber-300 block mb-0.5">Assayer Pleading Reason:</span>
-          <p className="text-slate-700 dark:text-slate-300 italic">"{entry.bump_reason || entry.sos_reason}"</p>
+        <div className="p-3 bg-[#F8F0DC] rounded border border-[#E6D5AD] text-xs">
+          <span className="font-semibold text-[#7C480E] block mb-0.5">Assayer Pleading Reason:</span>
+          <p className="text-[#5F360A] italic">"{entry.bump_reason || entry.sos_reason}"</p>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+          <label className="block text-xs font-medium text-[#16211B] dark:text-slate-200 mb-1.5">
             District Administration Rejection Note (Optional)
           </label>
           <textarea
@@ -299,24 +218,19 @@ function RejectSOSModal({ entry, onClose, onConfirm, loading }) {
             onChange={(e) => setReason(e.target.value)}
             rows={3}
             placeholder="e.g., Adequate covered shed space available; standard queue slot order maintained."
-            className="w-full p-3 text-xs bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:border-red-500"
+            className="input-field text-xs"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-white/5">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={loading}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
-          >
+        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E2E5DE]">
+          <button type="button" onClick={onClose} disabled={loading} className="btn-secondary px-4 py-2 text-xs">
             Cancel
           </button>
           <button
             type="button"
             onClick={() => onConfirm(entry, reason)}
             disabled={loading}
-            className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
+            className="px-4 py-2 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-medium cursor-pointer flex items-center gap-1.5"
           >
             {loading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
             <span>Confirm Decline</span>
@@ -339,55 +253,41 @@ function AdminProfileMenu({ user, logout }) {
 
   return (
     <div className="relative shrink-0" ref={ref}>
-      {/* Pill-shaped admin profile button with ring effect */}
       <button
         id="btn-profile-menu"
         onClick={() => setOpen(o => !o)}
         aria-label="Admin Profile"
-        className="flex items-center gap-2 sm:gap-2.5 p-1 sm:pl-1.5 sm:pr-3 sm:py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all border border-white/20 cursor-pointer shrink-0 shadow-xs active:scale-95"
+        className="flex items-center gap-1.5 px-2 py-1 rounded hover:bg-white/10 text-white transition-colors cursor-pointer shrink-0"
       >
-        <div className="w-7 h-7 sm:w-8 sm:h-8 bg-amber-500 text-white rounded-full flex items-center justify-center shrink-0 shadow-xs ring-2 ring-white/20">
-          <ShieldCheck className="w-4 h-4 text-white" />
-        </div>
-        <div className="hidden sm:flex flex-col text-left min-w-0 pr-0.5">
-          <span className="text-xs sm:text-sm font-bold text-white leading-tight truncate max-w-[140px] md:max-w-[180px]">
-            {user.full_name}
-          </span>
-          <span className="text-[10px] text-amber-200/90 font-medium leading-tight hidden md:inline truncate">
-            District Administration
-          </span>
-        </div>
-        <ChevronDown className={`w-3.5 h-3.5 text-amber-200/80 transition-transform duration-200 shrink-0 ${open ? 'rotate-180' : ''}`} />
+        <ShieldCheck className="w-4 h-4 sm:hidden text-emerald-200" />
+        <span className="hidden sm:inline text-xs font-medium text-white truncate max-w-[180px]">
+          {user.full_name}
+        </span>
+        <ChevronDown className={`w-3 h-3 text-emerald-200/80 transition-transform duration-150 shrink-0 ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
-        /* Glassmorphism dropdown */
-        <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white/95 dark:bg-[#0a101d]/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200/90 dark:border-white/10 z-50 overflow-hidden animate-fade-in origin-top-right">
-          <div className="bg-gradient-to-br from-amber-50 via-slate-50 to-white dark:from-[#0a101d] dark:via-[#0e1626] dark:to-[#0a101d] p-4 border-b border-slate-200/80 dark:border-white/10">
-            <div className="w-10 h-10 bg-amber-100 dark:bg-amber-500/20 border border-amber-200 dark:border-amber-500/30 rounded-2xl flex items-center justify-center mb-2 text-amber-700 dark:text-amber-400 shadow-xs">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <p className="font-bold text-slate-900 dark:text-white text-sm font-display">{user.full_name}</p>
-            <div className="flex items-center gap-1.5 mt-1">
-              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
+        <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#101B16] rounded shadow-xl border border-[#DFE3DC] z-50 overflow-hidden animate-fade-in origin-top-right">
+          <div className="bg-[#FAF9F5] dark:bg-[#0D1712] p-4 border-b border-[#E2E5DE]">
+            <p className="font-semibold text-[#16211B] dark:text-white text-sm">{user.full_name}</p>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="text-[10px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-[#EAF0EA] text-[#13462E] border border-[#D4DFD4]">
                 District Officer
               </span>
-              <span className="text-slate-500 dark:text-slate-400 text-xs font-mono">{user.mobile}</span>
+              <span className="text-[#647169] text-xs font-mono">{user.mobile}</span>
             </div>
           </div>
-          <div className="p-3 border-b border-slate-100 dark:border-slate-800/80">
-            <div className="px-2 py-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Full district-level access to all procurement centres, AI models, and impact analytics.
-            </div>
+          <div className="p-3 border-b border-[#E2E5DE] text-xs text-[#526058] leading-relaxed">
+            Full district-level access to all procurement centres, AI models, and impact analytics.
           </div>
-          <div className="p-2">
+          <div className="p-1.5">
             <button
               id="btn-logout"
               onClick={() => { logout(); setOpen(false) }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors font-medium cursor-pointer"
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded transition-colors font-medium cursor-pointer"
             >
-              <LogOut className="w-4 h-4 shrink-0" />
-              Sign Out
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
@@ -402,7 +302,6 @@ export default function AdminApp() {
   const [tab, setTab] = useState('operations')
   const [analytics, setAnalytics] = useState(null)
   const [impactData, setImpactData] = useState(null)
-  const [healthData, setHealthData] = useState(null)
   const [aiDataInfo, setAiDataInfo] = useState(null)
   const [mspData, setMspData] = useState(null)
   const [priorityBumps, setPriorityBumps] = useState([])
@@ -417,22 +316,19 @@ export default function AdminApp() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [dist, impact, health, aiInfo, msp, bumps] = await Promise.all([
+      const [dist, impact, aiInfo, msp, bumps] = await Promise.all([
         api.getDistrictAnalytics(),
         api.getImpactMetrics().catch(() => null),
-        api.getSystemHealth().catch(() => null),
         api.getAiDataInfo().catch(() => null),
         api.getMspRates().catch(() => null),
         api.getPriorityBumps().catch(() => [])
       ])
       setAnalytics(dist)
       setImpactData(impact)
-      setHealthData(health)
       setAiDataInfo(aiInfo)
       setMspData(msp)
       setPriorityBumps(bumps || [])
 
-      // District congestion alerts
       if (dist) {
         dist.centres?.forEach((c) => {
           if (c.currently_waiting >= 15) {
@@ -469,10 +365,8 @@ export default function AdminApp() {
     setActionLoadingId(entry.id)
     try {
       await api.approveSOSRequest(entry.id, { call_now: callNow })
-      toast.success(`✓ Authorized SOS Priority for Token ${entry.token}. Dispatched to #1 in queue!`, { duration: 4500 })
-      if (selectedBumpRecord?.id === entry.id) {
-        setSelectedBumpRecord(null)
-      }
+      toast.success(`Authorized SOS Priority for Token ${entry.token}. Dispatched to #1 in queue!`, { duration: 4500 })
+      if (selectedBumpRecord?.id === entry.id) setSelectedBumpRecord(null)
       loadAll()
     } catch (err) {
       toast.error(err.message || 'Failed to approve SOS priority')
@@ -487,9 +381,7 @@ export default function AdminApp() {
       await api.rejectSOSRequest(entry.id, { rejection_reason: rejectionReason })
       toast.success(`Declined SOS priority request for Token ${entry.token}. Standard queue sequence preserved.`)
       setRejectModalEntry(null)
-      if (selectedBumpRecord?.id === entry.id) {
-        setSelectedBumpRecord(null)
-      }
+      if (selectedBumpRecord?.id === entry.id) setSelectedBumpRecord(null)
       loadAll()
     } catch (err) {
       toast.error(err.message || 'Failed to decline SOS request')
@@ -509,24 +401,19 @@ export default function AdminApp() {
   const handleWsEvent = useCallback((event) => {
     if (event?.type === 'SOS_REQUESTED') {
       toast((t) => (
-        <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Zap className="w-4 h-4 fill-current" />
-          </div>
-          <div className="text-xs min-w-0">
-            <p className="font-bold text-slate-900 dark:text-white">⚡ Incoming SOS Priority Pleading</p>
-            <p className="text-slate-600 dark:text-slate-300 mt-0.5">
+        <div className="flex items-start gap-2.5 text-xs">
+          <Zap className="w-4 h-4 text-[#9A5B13] shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <p className="font-semibold text-[#16211B]">Incoming SOS Priority Pleading</p>
+            <p className="text-[#526058] mt-0.5">
               Token <strong>{event.token}</strong> ({event.farmer_name}) at <strong>{event.centre_name}</strong>
-            </p>
-            <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-1 italic line-clamp-2">
-              "{event.reason}"
             </p>
           </div>
         </div>
       ), { duration: 8000, id: `sos-req-${event.queue_id}` })
 
       addNotification({
-        title: `⚡ SOS Priority Pleading: Token ${event.token}`,
+        title: `SOS Priority Pleading: Token ${event.token}`,
         message: `${event.operator_name || 'Gate Assayer'} pleaded for ${event.farmer_name} at ${event.centre_name}. Reason: ${event.reason}`,
         type: 'alert',
         eventKey: `sos-req-${event.queue_id}-${Date.now()}`
@@ -543,10 +430,10 @@ export default function AdminApp() {
   }, [loadAll, fetchAiOverview])
 
   if (loading) return (
-    <div className="flex justify-center items-center min-h-screen bg-slate-50 dark:bg-[#060a12] text-slate-800 dark:text-slate-200">
+    <div className="flex justify-center items-center min-h-screen bg-[#FAF9F5] dark:bg-[#09110D]">
       <div className="text-center">
-        <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-slate-600 dark:text-slate-400 font-medium">Loading District Administration Portal...</p>
+        <div className="w-8 h-8 border-2 border-[#13462E] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <p className="text-[#526058] text-xs font-medium">Loading District Administration Portal...</p>
       </div>
     </div>
   )
@@ -560,7 +447,6 @@ export default function AdminApp() {
     name: c.centre_name.split(' ')[0],
     waiting: c.currently_waiting,
     served: c.today_served,
-    processing: c.currently_processing
   })) || []
 
   const paymentData = [
@@ -568,697 +454,672 @@ export default function AdminApp() {
     { name: 'Pending', value: Math.max(0, (d?.total_procurement_amount || 0) - (d?.total_paid_amount || 0)) }
   ]
 
+  const maxCropQty = Math.max(...((d?.crop_breakdown || []).map(c => c.quantity_kg || 0)), 0)
+  const pendingSos = priorityBumps.filter(b => b.sos_status === 'PENDING')
+  const todayFormatted = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  })
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#060a12] text-slate-900 dark:text-slate-100 flex flex-col w-full max-w-full overflow-x-hidden font-sans transition-colors duration-200">
-      {/* Header — deep emerald gradient with tricolor bottom stripe */}
-      <header className="bg-gradient-to-r from-emerald-950 via-[#0b3d27] to-emerald-950 text-white px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 sticky top-0 z-40 shadow-md w-full relative">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-6 w-full min-w-0">
-          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-2xl flex items-center justify-center shadow-md ring-2 ring-white/20 shrink-0">
-              <Wheat className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-white" />
+    <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#09110D] text-[#16211B] dark:text-[#F1F5F2] flex flex-col w-full max-w-full overflow-x-hidden font-sans transition-colors duration-200">
+      {/* Deep Forest Header */}
+      <header className="bg-[#13462E] text-white px-4 sm:px-6 lg:px-10 py-3 sticky top-0 z-40 border-b border-[#0E3522]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 w-full min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 bg-white/15 rounded flex items-center justify-center shrink-0 border border-white/15">
+              <Sprout className="w-4 h-4 text-emerald-200" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="font-extrabold text-base sm:text-xl text-white tracking-tight truncate font-display">
-                  KrishiConnect District Admin
-                </h1>
-                <span className="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40 shadow-xs">
-                  Howrah HQ
-                </span>
-              </div>
-              <p className="hidden sm:block text-emerald-200/80 text-xs font-medium truncate mt-0.5 leading-none">
+              <h1 className="font-bold text-[16px] sm:text-[17px] text-white tracking-tight truncate leading-tight">
+                KrishiConnect District Admin
+              </h1>
+              <p className="hidden sm:block text-emerald-200/75 text-[11px] font-normal truncate leading-tight">
                 Department of Agricultural Marketing · Government of West Bengal
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3.5 shrink-0">
-            <div className="flex items-center gap-1 sm:gap-1.5 text-xs bg-black/20 px-2.5 py-1.5 rounded-xl border border-white/15 shrink-0">
-              {connected ? (
-                <><div className="live-dot shrink-0" /><span className="text-emerald-200 font-bold text-[11px] sm:text-xs">LIVE SYNC</span></>
-              ) : (
-                <span className="text-yellow-200 text-[11px] sm:text-xs">Reconnecting</span>
-              )}
+
+          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+            <span className="hidden md:inline text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-200/80">
+              HOWRAH HQ
+            </span>
+            <div className="flex items-center gap-1.5 text-xs text-emerald-100 shrink-0">
+              <span className={`w-2 h-2 rounded-full ${connected ? 'bg-[#86EFAC]' : 'bg-amber-400'}`} />
+              <span className="hidden sm:inline">{connected ? 'Live sync' : 'Reconnecting'}</span>
             </div>
-            <ThemeToggle />
-            <button
-              onClick={loadAll}
-              className="p-2 hover:bg-white/10 rounded-xl transition-all border border-white/15 shrink-0 cursor-pointer active:scale-95"
-              title="Refresh Live Data"
-            >
-              <RefreshCw className="w-4 h-4 text-emerald-200" />
-            </button>
-            <NotificationCenter dark={true} />
+            <NotificationCenter dark={true} labelPrefix="Notifications ·" />
+            <ThemeToggle dark={true} />
             <AdminProfileMenu user={user} logout={logout} />
           </div>
         </div>
+      </header>
 
-        {/* Navigation Tabs */}
-        <div className="max-w-7xl mx-auto mt-3 sm:mt-4 flex border-b border-emerald-700/50 space-x-1 sm:space-x-2 overflow-x-auto scrollbar-none -mx-3 px-3 sm:mx-0 sm:px-0 text-xs sm:text-sm font-semibold">
+      {/* Underlined Navigation Bar */}
+      <div className="bg-white dark:bg-[#101B16] border-b border-[#E2E5DE] sticky top-[61px] z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex items-center gap-6 sm:gap-8 overflow-x-auto scrollbar-none">
           {[
+            { id: 'operations', label: 'Live Operations' },
             {
-              id: 'operations',
-              label: 'Live Operations',
-              icon: TrendingUp,
-              badge: priorityBumps.filter(b => b.sos_status === 'PENDING').length > 0
-                ? `${priorityBumps.filter(b => b.sos_status === 'PENDING').length} SOS Pending`
-                : (priorityBumps.length > 0 ? `${priorityBumps.length} SOS Records` : null)
+              id: 'impact',
+              label: 'Impact & Scalability',
+              subTag: `${impactData?.current_performance?.wait_reduction_percent || 70}% faster`,
             },
-            { id: 'impact', label: 'Impact & Scalability', icon: ShieldCheck, badge: `${impactData?.current_performance?.wait_reduction_percent || 70}% Faster` },
-            { id: 'ai_data', label: 'AI & Data Transparency', icon: Cpu },
-            { id: 'msp', label: 'MSP Reference Rates', icon: Scale },
-          ].map(t => {
-            const Icon = t.icon
-            const active = tab === t.id
+            { id: 'ai_data', label: 'AI & Data Transparency' },
+            { id: 'msp', label: 'MSP Reference Rates' },
+          ].map(tItem => {
+            const active = tab === tItem.id
             return (
               <button
-                key={t.id}
-                id={`tab-admin-${t.id}`}
-                onClick={() => setTab(t.id)}
-                className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-all whitespace-nowrap cursor-pointer ${
+                key={tItem.id}
+                id={`tab-admin-${tItem.id}`}
+                onClick={() => setTab(tItem.id)}
+                className={`py-3 text-xs sm:text-[13px] border-b-2 -mb-[1px] transition-colors whitespace-nowrap flex items-center gap-2 cursor-pointer ${
                   active
-                    ? 'border-amber-400 text-amber-300 bg-white/10 rounded-t-xl font-bold'
-                    : 'border-transparent text-emerald-200 hover:text-white hover:bg-white/5 rounded-t-xl'
+                    ? 'border-[#13462E] text-[#16211B] dark:text-white dark:border-emerald-400 font-semibold'
+                    : 'border-transparent text-[#526058] hover:text-[#16211B] font-medium'
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{t.label}</span>
-                {t.badge && (
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full border font-bold ${
-                    t.badge.includes('Pending')
-                      ? 'bg-amber-500 text-white border-amber-400 shadow-xs'
-                      : 'bg-amber-400/20 text-amber-200 border-amber-400/30'
-                  }`}>
-                    {t.badge}
+                <span>{tItem.label}</span>
+                {tItem.subTag && (
+                  <span className="text-[11px] font-semibold text-[#13462E] dark:text-emerald-400">
+                    {tItem.subTag}
                   </span>
                 )}
               </button>
             )
           })}
         </div>
-        {/* Indian Tricolor Government Micro-Stripe */}
-        <div className="h-[2px] w-full bg-gradient-to-r from-amber-500 via-white/80 to-emerald-400 absolute bottom-0 left-0 opacity-80" />
-      </header>
+      </div>
 
-      {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 w-full">
-
-        {/* ── TAB 1: LIVE OPERATIONS ────────────────────────────────────────── */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-9 space-y-8 flex-1 w-full">
+        {/* ── TAB 1: LIVE OPERATIONS ─────────────────────────────────────── */}
         {tab === 'operations' && (
           <div className="space-y-6 animate-fade-in">
-            {/* Today's KPIs */}
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <h2 className="text-base sm:text-lg font-bold font-display text-slate-900 dark:text-white">Today's District Overview</h2>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 uppercase tracking-wider">
-                    {aiOverview?.engine || 'Krishi AI Engine'}
-                  </span>
-                  {priorityBumps.filter(b => b.sos_status === 'PENDING').length > 0 ? (
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500 text-white border border-amber-400 uppercase tracking-wider flex items-center gap-1 shadow-xs">
-                      <Zap className="w-3 h-3 fill-current" />
-                      {priorityBumps.filter(b => b.sos_status === 'PENDING').length} SOS Pleading{priorityBumps.filter(b => b.sos_status === 'PENDING').length === 1 ? '' : 's'} Pending
-                    </span>
-                  ) : priorityBumps.length > 0 ? (
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 uppercase tracking-wider flex items-center gap-1 shadow-2xs">
-                      <Zap className="w-3 h-3 text-amber-500" />
-                      {priorityBumps.length} SOS Records Sealed
-                    </span>
-                  ) : null}
-                </div>
-                <div className="flex items-center gap-2 self-start sm:self-auto">
-                  <button
-                    onClick={fetchAiOverview}
-                    disabled={loadingAiOverview}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-[#0a101d] text-xs font-semibold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 transition-all shadow-2xs cursor-pointer"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${loadingAiOverview ? 'animate-spin text-emerald-600' : 'text-slate-400'}`} />
-                    <span>{loadingAiOverview ? 'Analyzing...' : 'Refresh AI'}</span>
-                  </button>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-[#0a101d] border border-slate-200 dark:border-white/10 px-3 py-1 rounded-full shadow-2xs font-medium">
-                    {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                  </span>
-                </div>
+            {/* Overview Heading */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <p className="eyebrow">LIVE OPERATIONS / OVERVIEW</p>
+                <h2 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#16211B] dark:text-white mt-0.5">
+                  Today’s District Overview
+                </h2>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-                <KpiCard icon={Users} label="Farmers Served" value={d?.total_served_today || 0} color="green" />
-                <KpiCard icon={Clock} label="Currently Waiting" value={d?.currently_waiting || 0} color="amber" />
-                <KpiCard icon={TrendingUp} label="Processing Now" value={d?.currently_processing || 0} color="blue" />
-                <KpiCard icon={Clock} label="Avg Wait Time" value={`${Math.round(d?.avg_wait_minutes || 0)}m`} color="slate" />
-                <KpiCard icon={Package} label="Total Quantity" value={`${(d?.total_quantity_tons || 0).toFixed(2)}t`} sub="metric tons" color="green" />
-                <KpiCard icon={IndianRupee} label="Total Disbursed" value={`₹${((d?.total_procurement_amount || 0) / 1000).toFixed(1)}K`} sub={`${payPct}% paid`} color="amber" />
+              <div className="flex items-center gap-4 text-xs text-[#526058]">
+                <span>{todayFormatted}</span>
+                <button
+                  onClick={() => { loadAll(); fetchAiOverview() }}
+                  disabled={loadingAiOverview}
+                  className="font-semibold text-[#13462E] dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingAiOverview ? 'animate-spin' : ''}`} />
+                  <span>{loadingAiOverview ? 'Analyzing...' : 'Refresh AI'}</span>
+                </button>
               </div>
             </div>
 
-            {/* ── LIVE SOS PRIORITY AUTHORIZATIONS (DISTRICT ADMIN DISCRETION) ── */}
-            {(() => {
-              const pendingSos = priorityBumps.filter(b => b.sos_status === 'PENDING')
-              return (
-                <div className={`rounded-3xl border p-5 sm:p-6 transition-all shadow-sm ${
-                  pendingSos.length > 0
-                    ? 'bg-gradient-to-br from-amber-50/90 via-orange-50/30 to-white dark:from-amber-950/30 dark:via-[#0e1626] dark:to-[#0a101d] border-amber-300 dark:border-amber-500/40 shadow-amber-500/5'
-                    : 'bg-white dark:bg-[#0a101d] border-slate-200 dark:border-white/10'
-                }`}>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-white/10">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border ${
-                        pendingSos.length > 0
-                          ? 'bg-amber-500 text-white border-amber-400 shadow-md'
-                          : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30'
-                      }`}>
-                        <Zap className="w-5 h-5 fill-current" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-bold font-display text-slate-900 dark:text-white text-base sm:text-lg">
-                            ⚡ *SOS - Priority Queueing Authorizations (District Discretion)
-                          </h3>
-                          {pendingSos.length > 0 ? (
-                            <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500 text-white uppercase tracking-wider shadow-xs">
-                              {pendingSos.length} Pleading{pendingSos.length === 1 ? '' : 's'} Awaiting Review
-                            </span>
-                          ) : (
-                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 uppercase">
-                              All Normal
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          Statutory Pleading Layer: Gate Assayers plead emergency contingencies; District Administrator holds sole discretionary power to allow or decline.
-                        </p>
-                      </div>
-                    </div>
+            {/* Unified 6-Cell KPI Strip */}
+            <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 divide-y md:divide-y-0 md:divide-x divide-[#E2E5DE]">
+              <KpiCell label="Farmers served" value={d?.total_served_today || 0} />
+              <KpiCell
+                label="Currently waiting"
+                value={d?.currently_waiting || 0}
+                valueColor="text-[#9A5B13] dark:text-amber-300"
+              />
+              <KpiCell label="Processing now" value={d?.currently_processing || 0} />
+              <KpiCell label="Average wait time" value={`${Math.round(d?.avg_wait_minutes || 0)}m`} />
+              <KpiCell
+                label="Total quantity"
+                value={`${(d?.total_quantity_tons || 0).toFixed(2)}t`}
+                sub="Metric tons"
+              />
+              <KpiCell
+                label="Total disbursed"
+                value={`₹${((d?.total_procurement_amount || 0) / 1000).toFixed(1)}K`}
+                sub={`${payPct}% paid`}
+              />
+            </div>
 
+            {/* SOS Discretion + District Impact Cards */}
+            <div className="grid lg:grid-cols-2 gap-5">
+              {/* Left: SOS Priority Queueing Authorizations */}
+              <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="eyebrow">DISTRICT DISCRETION</span>
+                      <span className="text-[11px] font-semibold text-[#9A5B13]">
+                        {pendingSos.length > 0
+                          ? `${pendingSos.length} pending review`
+                          : `${priorityBumps.length} SOS records sealed`}
+                      </span>
+                    </div>
                     <button
                       onClick={loadAll}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/10 transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-2xs"
+                      className="text-xs font-medium text-[#13462E] dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer shrink-0"
                     >
-                      <RefreshCw className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Refresh Requests</span>
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Refresh requests</span>
                     </button>
                   </div>
+                  <h3 className="font-semibold text-[#16211B] dark:text-white text-[15px]">
+                    SOS priority queueing authorizations
+                  </h3>
+                  <p className="text-xs text-[#647169] mt-0.5">
+                    Gate Assayers submit emergency requests. Only the District Administrator can approve or decline them.
+                  </p>
+                </div>
 
-                  {/* Pending Requests Grid */}
-                  {pendingSos.length > 0 ? (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
-                      {pendingSos.map((req) => (
-                        <div
-                          key={req.id}
-                          className="p-4 rounded-2xl bg-white dark:bg-[#0e1626] border-2 border-amber-400/90 dark:border-amber-500/60 shadow-md flex flex-col justify-between space-y-3.5 transition-all relative overflow-hidden"
-                        >
-                          <div className="absolute top-0 right-0 w-2 h-full bg-amber-500" />
-                          <div>
-                            {/* Token and Centre */}
-                            <div className="flex items-center justify-between gap-2 mb-2 pr-2">
-                              <div className="flex items-center gap-2">
-                                <span className="text-sm font-extrabold font-mono px-2.5 py-0.5 rounded-lg bg-amber-500 text-white shadow-xs">
-                                  {req.token}
-                                </span>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 uppercase">
-                                  SOS Pleading
-                                </span>
-                              </div>
-                              <span className="text-[11px] font-mono text-slate-400">
-                                Queue #{req.id}
-                              </span>
-                            </div>
-
-                            {/* Farmer & Mandi info */}
-                            <div className="space-y-0.5">
-                              <div className="flex items-baseline justify-between gap-2">
-                                <p className="font-bold text-slate-900 dark:text-white text-sm truncate">{req.farmer_name}</p>
-                                <span className="text-[11px] text-slate-500 font-mono shrink-0">{req.farmer_mobile}</span>
-                              </div>
-                              <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
-                                <strong className="text-slate-800 dark:text-slate-200">{req.centre_name}</strong> · {req.crop} ({req.expected_quantity_kg} kg)
-                              </p>
-                            </div>
-
-                            {/* Pleading Justification Highlight */}
-                            <div className="mt-3 p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 text-xs">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 flex items-center gap-1 mb-1">
-                                <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                                Gate Assayer Plea:
-                              </span>
-                              <p className="font-medium text-slate-900 dark:text-slate-100 leading-snug">
-                                "{req.bump_reason || req.sos_reason}"
-                              </p>
-                            </div>
-
-                            {/* Requester attribution */}
-                            <div className="mt-2 text-[11px] text-slate-500 flex items-center justify-between">
-                              <span>By: <strong className="text-slate-700 dark:text-slate-300">{req.sos_requested_by_name || req.bumped_by_name || 'Gate Assayer'}</strong></span>
-                              <span>{req.sos_requested_at ? new Date(req.sos_requested_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Just now'}</span>
-                            </div>
+                {pendingSos.length > 0 ? (
+                  <div className="space-y-3 pt-1">
+                    {pendingSos.map((req) => (
+                      <div
+                        key={req.id}
+                        className="p-3.5 rounded bg-[#F8F0DC]/80 dark:bg-amber-950/25 border border-[#E6D5AD] space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="token-display text-xs font-bold px-2 py-0.5 rounded bg-[#9A5B13] text-white">
+                              {req.token}
+                            </span>
+                            <span className="font-semibold text-xs text-[#16211B] dark:text-white">{req.farmer_name}</span>
                           </div>
-
-                          {/* Action Discretion Buttons */}
-                          <div className="pt-2 border-t border-slate-100 dark:border-white/10 flex items-center gap-2">
+                          <span className="text-[11px] text-[#647169]">{req.centre_name}</span>
+                        </div>
+                        <p className="text-xs text-[#5F360A] dark:text-amber-200 leading-snug">
+                          "{req.bump_reason || req.sos_reason}"
+                        </p>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="text-[11px] text-[#647169]">
+                            {req.crop} ({req.expected_quantity_kg} kg) · By {req.sos_requested_by_name || req.bumped_by_name || 'Assayer'}
+                          </span>
+                          <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => setRejectModalEntry(req)}
                               disabled={actionLoadingId === req.id}
-                              className="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-red-50 dark:bg-white/5 dark:hover:bg-red-950/30 text-slate-700 hover:text-red-700 dark:text-slate-300 dark:hover:text-red-400 border border-slate-200 dark:border-white/10 hover:border-red-300 dark:hover:border-red-500/30 text-xs font-bold transition-all cursor-pointer text-center"
+                              className="px-2.5 py-1 rounded bg-white border border-red-200 text-red-700 text-xs font-medium hover:bg-red-50 cursor-pointer"
                             >
-                              ✕ Decline
+                              Decline
                             </button>
                             <button
                               type="button"
                               onClick={() => handleApproveSos(req)}
                               disabled={actionLoadingId === req.id}
-                              className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 shadow-xs"
+                              className="px-3 py-1 rounded bg-[#13462E] hover:bg-[#0E3522] text-white text-xs font-medium cursor-pointer"
                             >
-                              {actionLoadingId === req.id ? (
-                                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <CheckCircle className="w-3.5 h-3.5" />
-                              )}
-                              <span>✓ Allow SOS</span>
+                              {actionLoadingId === req.id ? '...' : 'Allow SOS'}
                             </button>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="pt-4 flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 bg-slate-50/50 dark:bg-white/[0.02] p-3.5 rounded-2xl border border-dashed border-slate-200 dark:border-white/10">
-                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span>All procurement centres operating strictly within standard scheduled sequences. No pending SOS priority requests awaiting district discretionary authorization.</span>
-                    </div>
-                  )}
-                </div>
-              )
-            })()}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="bg-[#EAF0EA] dark:bg-[#15241D] border border-[#D4DFD4] rounded px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#13462E] dark:text-emerald-300 font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#13462E] dark:bg-emerald-400 shrink-0" />
+                    <span>All normal · No pending SOS priority requests.</span>
+                  </div>
+                )}
+              </div>
 
-            {/* AI Operational Benchmark & Impact Summary */}
-            {aiOverview?.impact_overview && (
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#0a101d] border border-slate-200 dark:border-white/10 shadow-xs flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 border border-purple-200 dark:border-purple-500/30">
-                  <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                        District Impact & Operational Validation
-                      </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10">
-                        {aiOverview?.engine || 'Krishi AI Engine'}
-                      </span>
-                    </div>
+              {/* Right: District Impact & Operational Validation */}
+              <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-5 flex flex-col justify-between space-y-3">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="eyebrow">KRISHI AI ENGINE</span>
                     <button
                       onClick={fetchAiOverview}
                       disabled={loadingAiOverview}
-                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+                      className="text-xs font-medium text-[#13462E] dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${loadingAiOverview ? 'animate-spin text-purple-600' : 'text-slate-500'}`} />
+                      <RefreshCw className={`w-3 h-3 ${loadingAiOverview ? 'animate-spin' : ''}`} />
                       <span>{loadingAiOverview ? 'Updating...' : 'Refresh AI'}</span>
                     </button>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-1">
-                    {aiOverview.impact_overview}
+                  <h3 className="font-semibold text-[#16211B] dark:text-white text-[15px]">
+                    District impact &amp; operational validation
+                  </h3>
+                  <p className="text-xs text-[#526058] dark:text-slate-300 leading-relaxed mt-2">
+                    {aiOverview?.impact_overview || 'Analyzing district-wide operational efficiency and queue wait benchmarks...'}
                   </p>
                 </div>
               </div>
-            )}
+            </div>
 
-            {/* Charts row 1 */}
-            <div className="grid md:grid-cols-2 gap-4">
-              {/* Centre Workload */}
-              <div className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-5 flex flex-col justify-between">
+            {/* Charts Row 1 */}
+            <div className="grid lg:grid-cols-2 gap-5">
+              {/* Centre Workload Comparison */}
+              <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-bold font-display text-slate-900 dark:text-white">Centre Workload Comparison</h3>
-                    <span className="text-xs text-slate-400 font-medium">Live queue balance</span>
+                    <h3 className="font-semibold text-[#16211B] dark:text-white text-[15px]">Centre Workload Comparison</h3>
+                    <span className="text-xs text-[#647169]">Live queue balance</span>
                   </div>
                   <ResponsiveContainer width="100%" height={220}>
-                    <BarChart data={centreWorkload} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.2} />
-                      <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#94a3b8' }} />
-                      <YAxis tick={{ fontSize: 12, fill: '#94a3b8' }} />
-                      <Tooltip contentStyle={{ borderRadius: '12px', background: '#0e1626', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: 13 }} />
-                      <Legend iconSize={10} wrapperStyle={{ fontSize: 12 }} />
-                      <Bar dataKey="waiting" name="Waiting" fill="#f59e0b" radius={[4,4,0,0]} />
-                      <Bar dataKey="served" name="Served Today" fill="#10b981" radius={[4,4,0,0]} />
+                    <BarChart data={centreWorkload} margin={{ top: 6, right: 8, left: -24, bottom: 0 }} barGap={4}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E5DE" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#526058' }} axisLine={{ stroke: '#E2E5DE' }} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: '#526058' }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={{ borderRadius: '4px', background: '#16211B', border: 'none', color: '#fff', fontSize: 12 }} />
+                      <Bar dataKey="waiting" name="Waiting" fill="#8FA593" barSize={20} radius={[2, 2, 0, 0]} />
+                      <Bar dataKey="served" name="Served today" fill="#13462E" barSize={20} radius={[2, 2, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
-                </div>
-
-                {/* AI Queue & Capacity Distribution Insight */}
-                <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-white/5 bg-slate-50/80 dark:bg-white/[0.02] -mx-5 -mb-5 p-4 rounded-b-2xl border-t">
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                      <span>AI Queue & Capacity Analysis</span>
-                    </div>
-                    <button
-                      onClick={fetchAiOverview}
-                      disabled={loadingAiOverview}
-                      title="Refresh AI Analysis"
-                      className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 px-1.5 py-0.5 hover:bg-slate-200/50 dark:hover:bg-white/10 rounded transition-colors cursor-pointer"
-                    >
-                      <RefreshCw className={`w-3 h-3 ${loadingAiOverview ? 'animate-spin text-amber-500' : ''}`} />
-                      <span>Refresh</span>
-                    </button>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {aiOverview?.queue_overview || 'Analyzing live queue distribution across all active mandis...'}
-                  </p>
-                </div>
-              </div>
-
-              {/* Payment Status */}
-              <div className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-bold font-display text-slate-900 dark:text-white">Payment Settlement Rate</h3>
-                    <span className="text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md font-semibold border border-emerald-200 dark:border-emerald-500/30">
-                      Direct Payout
+                  <div className="flex items-center gap-4 text-[11px] text-[#526058] mt-2">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 bg-[#8FA593] inline-block" /> Waiting
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 bg-[#13462E] inline-block" /> Served today
                     </span>
                   </div>
-                  <div className="flex items-center gap-6">
-                    <ResponsiveContainer width="50%" height={180}>
-                      <PieChart>
-                        <Pie data={paymentData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} dataKey="value" paddingAngle={3}>
-                          {paymentData.map((_, i) => <Cell key={i} fill={i === 0 ? '#10b981' : '#64748b'} />)}
-                        </Pie>
-                        <Tooltip formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`} contentStyle={{ borderRadius: '12px', background: '#0e1626', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: 13 }} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                    <div className="space-y-3">
-                      <div>
-                        <p className="text-3xl font-bold font-display text-emerald-600 dark:text-emerald-400">{payPct}%</p>
-                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Settlement Progress</p>
+                </div>
+
+                {aiOverview?.queue_overview && (
+                  <div className="mt-4 pt-3.5 border-t border-[#E2E5DE]">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-semibold text-[#13462E] dark:text-emerald-400">
+                        AI Queue &amp; Capacity Analysis
+                      </span>
+                      <button
+                        onClick={fetchAiOverview}
+                        disabled={loadingAiOverview}
+                        className="text-[11px] text-[#526058] hover:text-[#13462E] flex items-center gap-1 cursor-pointer"
+                      >
+                        <RefreshCw className={`w-3 h-3 ${loadingAiOverview ? 'animate-spin' : ''}`} />
+                        <span>Refresh</span>
+                      </button>
+                    </div>
+                    <p className="text-xs text-[#526058] leading-relaxed">{aiOverview.queue_overview}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Payment Settlement Rate */}
+              <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-5 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold text-[#16211B] dark:text-white text-[15px]">Payment Settlement Rate</h3>
+                    <span className="text-xs text-[#647169]">Direct payout</span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
+                    <div className="relative w-44 h-44 shrink-0">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={paymentData}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={56}
+                            outerRadius={78}
+                            startAngle={90}
+                            endAngle={-270}
+                            dataKey="value"
+                            stroke="none"
+                          >
+                            <Cell fill="#13462E" />
+                            <Cell fill="#E6EAE3" />
+                          </Pie>
+                          <Tooltip
+                            formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`}
+                            contentStyle={{ borderRadius: '4px', background: '#16211B', border: 'none', color: '#fff', fontSize: 12 }}
+                          />
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <span className="text-2xl font-bold text-[#13462E] dark:text-emerald-300 tabular-nums">{payPct}%</span>
+                        <span className="text-[11px] text-[#647169]">Settled</span>
                       </div>
-                      <div className="space-y-1.5 text-xs">
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                          <span className="text-slate-600 dark:text-slate-300">Disbursed: <strong>₹{(d?.total_paid_amount || 0).toLocaleString('en-IN')}</strong></span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-slate-400" />
-                          <span className="text-slate-600 dark:text-slate-300">In Pipeline: <strong>₹{Math.max(0, (d?.total_procurement_amount || 0) - (d?.total_paid_amount || 0)).toLocaleString('en-IN')}</strong></span>
-                        </div>
+                    </div>
+
+                    <div className="flex-1 w-full divide-y divide-[#E2E5DE] text-xs">
+                      <div className="py-3 flex items-center justify-between gap-3">
+                        <span className="flex items-center gap-2 text-[#526058]">
+                          <span className="w-2 h-2 rounded-full bg-[#13462E]" />
+                          Disbursed
+                        </span>
+                        <span className="font-semibold text-[#16211B] dark:text-white text-sm tabular-nums">
+                          ₹{(d?.total_paid_amount || 0).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div className="py-3 flex items-center justify-between gap-3">
+                        <span className="flex items-center gap-2 text-[#526058]">
+                          <span className="w-2 h-2 rounded-full bg-[#8FA593]" />
+                          In pipeline
+                        </span>
+                        <span className="font-semibold text-[#16211B] dark:text-white text-sm tabular-nums">
+                          ₹{Math.max(0, (d?.total_procurement_amount || 0) - (d?.total_paid_amount || 0)).toLocaleString('en-IN')}
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* AI DBT Payment Velocity Insight */}
-                <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-white/5 bg-slate-50/80 dark:bg-white/[0.02] -mx-5 -mb-5 p-4 rounded-b-2xl border-t">
+                <div className="mt-4 pt-3.5 border-t border-[#E2E5DE]">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>AI DBT Payment Reconciliation</span>
-                    </div>
+                    <span className="text-xs font-semibold text-[#13462E] dark:text-emerald-400">
+                      AI DBT payment reconciliation
+                    </span>
                     <button
                       onClick={fetchAiOverview}
                       disabled={loadingAiOverview}
-                      title="Refresh AI Analysis"
-                      className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 px-1.5 py-0.5 hover:bg-slate-200/50 dark:hover:bg-white/10 rounded transition-colors cursor-pointer"
+                      className="text-[11px] text-[#526058] hover:text-[#13462E] flex items-center gap-1 cursor-pointer"
                     >
-                      <RefreshCw className={`w-3 h-3 ${loadingAiOverview ? 'animate-spin text-emerald-500' : ''}`} />
+                      <RefreshCw className={`w-3 h-3 ${loadingAiOverview ? 'animate-spin' : ''}`} />
                       <span>Refresh</span>
                     </button>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs text-[#526058] leading-relaxed">
                     {aiOverview?.settlement_overview || 'Analyzing PFMS and e-Kuber direct transfer reconciliation...'}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Hourly throughput */}
-            {d?.hourly_throughput?.length > 0 && (
-              <div className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-5 flex flex-col justify-between">
+            {/* ── DISTRICT ANALYTICS SECTION ───────────────────────────────── */}
+            <div className="pt-4 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-bold font-display text-slate-900 dark:text-white">Hourly Procurement Throughput</h3>
-                    <span className="text-xs text-slate-400">Paddy & Cash Crops</span>
-                  </div>
-                  <ResponsiveContainer width="100%" height={200}>
-                    <LineChart data={d.hourly_throughput} margin={{ top: 0, right: 10, left: -20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.2} />
-                      <XAxis dataKey="hour" tick={{ fontSize: 12, fill: '#94a3b8' }} />
-                      <YAxis tick={{ fontSize: 12, fill: '#94a3b8' }} />
-                      <Tooltip contentStyle={{ borderRadius: '12px', background: '#0e1626', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: 13 }} />
-                      <Line type="monotone" dataKey="served" name="Farmers Served" stroke="#10b981" strokeWidth={2.5} dot={{ fill: '#10b981', strokeWidth: 0, r: 4 }} />
-                    </LineChart>
-                  </ResponsiveContainer>
+                  <p className="eyebrow">LIVE OPERATIONS / ANALYTICS</p>
+                  <h2 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[#16211B] dark:text-white mt-0.5">
+                    District analytics
+                  </h2>
                 </div>
-
-                {/* AI Commodity Throughput Insight */}
-                <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-white/5 bg-slate-50/80 dark:bg-white/[0.02] -mx-5 -mb-5 p-4 rounded-b-2xl border-t">
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400">
-                      <Sparkles className="w-3.5 h-3.5 text-blue-500" />
-                      <span>AI Commodity Throughput & Assaying</span>
-                    </div>
-                    <button
-                      onClick={fetchAiOverview}
-                      disabled={loadingAiOverview}
-                      title="Refresh AI Analysis"
-                      className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 px-1.5 py-0.5 hover:bg-slate-200/50 dark:hover:bg-white/10 rounded transition-colors cursor-pointer"
-                    >
-                      <RefreshCw className={`w-3 h-3 ${loadingAiOverview ? 'animate-spin text-blue-500' : ''}`} />
-                      <span>Refresh</span>
-                    </button>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {aiOverview?.throughput_overview || 'Monitoring crop arrival volumes and moisture test turnaround...'}
-                  </p>
-                </div>
+                <span className="text-xs text-[#526058]">{todayFormatted}</span>
               </div>
-            )}
 
-            {/* Crop Breakdown & Centre Status */}
-            <div className="grid md:grid-cols-2 gap-4">
-              {d?.crop_breakdown?.length > 0 && (
-                <div className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-5">
-                  <h3 className="font-bold font-display text-slate-900 dark:text-white mb-4">Procurement Volume by Crop</h3>
+              {/* Hourly Procurement Throughput */}
+              {d?.hourly_throughput?.length > 0 && (
+                <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold text-[#16211B] dark:text-white text-[15px]">
+                      Hourly Procurement Throughput
+                    </h3>
+                    <span className="text-xs text-[#647169]">Paddy &amp; cash crops</span>
+                  </div>
+
                   <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={d.crop_breakdown} layout="vertical" margin={{ top: 0, right: 20, left: 20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.2} horizontal={false} />
-                      <XAxis type="number" tick={{ fontSize: 12, fill: '#94a3b8' }} />
-                      <YAxis dataKey="crop" type="category" tick={{ fontSize: 12, fill: '#94a3b8' }} width={60} />
-                      <Tooltip contentStyle={{ borderRadius: '12px', background: '#0e1626', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: 13 }} />
-                      <Bar dataKey="quantity_kg" name="Quantity (kg)" fill="#10b981" radius={[0,4,4,0]}>
-                        {d.crop_breakdown.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                      </Bar>
-                    </BarChart>
+                    <AreaChart data={d.hourly_throughput} margin={{ top: 8, right: 12, left: -24, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="forestAreaFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#13462E" stopOpacity={0.14} />
+                          <stop offset="95%" stopColor="#13462E" stopOpacity={0.01} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E5DE" vertical={false} />
+                      <XAxis dataKey="hour" tick={{ fontSize: 11, fill: '#526058' }} axisLine={{ stroke: '#E2E5DE' }} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: '#526058' }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={{ borderRadius: '4px', background: '#16211B', border: 'none', color: '#fff', fontSize: 12 }} />
+                      <Area
+                        type="monotone"
+                        dataKey="served"
+                        name="Farmers served"
+                        stroke="#13462E"
+                        strokeWidth={2}
+                        fill="url(#forestAreaFill)"
+                        dot={{ fill: '#13462E', strokeWidth: 0, r: 3 }}
+                        activeDot={{ r: 5 }}
+                      />
+                    </AreaChart>
                   </ResponsiveContainer>
+
+                  <div className="mt-4 pt-3.5 border-t border-[#E2E5DE]">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-semibold text-[#13462E] dark:text-emerald-400">
+                        AI Commodity Throughput &amp; Assaying
+                      </span>
+                      <button
+                        onClick={fetchAiOverview}
+                        disabled={loadingAiOverview}
+                        className="text-[11px] text-[#526058] hover:text-[#13462E] flex items-center gap-1 cursor-pointer"
+                      >
+                        <RefreshCw className={`w-3 h-3 ${loadingAiOverview ? 'animate-spin' : ''}`} />
+                        <span>Refresh</span>
+                      </button>
+                    </div>
+                    <p className="text-xs text-[#526058] leading-relaxed">
+                      {aiOverview?.throughput_overview || 'Monitoring crop arrival volumes and moisture test turnaround...'}
+                    </p>
+                  </div>
                 </div>
               )}
 
-              {/* Centre table */}
-              <div className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-bold font-display text-slate-900 dark:text-white">Centre Status Summary</h3>
-                  <span className="text-xs text-slate-400">{d?.centres?.length || 0} Centres Active</span>
-                </div>
-                <div className="divide-y divide-slate-100 dark:divide-white/5">
-                  {d?.centres?.map(c => <CentreRow key={c.centre_id} centre={c} />)}
+              {/* Crop Breakdown & Centre Status Summary */}
+              <div className="grid lg:grid-cols-2 gap-5">
+                {d?.crop_breakdown?.length > 0 && (
+                  <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-5">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-semibold text-[#16211B] dark:text-white text-[15px]">
+                        Procurement Volume by Crop
+                      </h3>
+                      <span className="text-xs text-[#647169]">Volume · kg</span>
+                    </div>
+                    <ResponsiveContainer width="100%" height={210}>
+                      <BarChart data={d.crop_breakdown} layout="vertical" margin={{ top: 0, right: 16, left: 10, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E5DE" horizontal={false} />
+                        <XAxis
+                          type="number"
+                          tick={{ fontSize: 11, fill: '#526058' }}
+                          tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis dataKey="crop" type="category" tick={{ fontSize: 11, fill: '#526058' }} width={64} axisLine={false} tickLine={false} />
+                        <Tooltip
+                          formatter={(v) => `${Number(v).toLocaleString('en-IN')} kg`}
+                          contentStyle={{ borderRadius: '4px', background: '#16211B', border: 'none', color: '#fff', fontSize: 12 }}
+                        />
+                        <Bar dataKey="quantity_kg" name="Quantity (kg)" barSize={14} radius={[0, 2, 2, 0]}>
+                          {d.crop_breakdown.map((entry, i) => (
+                            <Cell key={i} fill={entry.quantity_kg === maxCropQty ? '#13462E' : '#8FA593'} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+
+                <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold text-[#16211B] dark:text-white text-[15px]">Centre Status Summary</h3>
+                    <span className="text-xs text-[#647169]">{d?.centres?.length || 0} centres active</span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+                      <thead>
+                        <tr className="border-b border-[#E2E5DE] text-[11px] text-[#647169] font-medium">
+                          <th className="py-2 pr-3">Procurement centre</th>
+                          <th className="py-2 px-3 text-right">Waiting</th>
+                          <th className="py-2 px-3 text-right">Served</th>
+                          <th className="py-2 pl-3 text-right">Avg. wait</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E2E5DE]">
+                        {d?.centres?.map(c => (
+                          <tr key={c.centre_id}>
+                            <td className="py-3 pr-3 font-medium text-[#16211B] dark:text-white">
+                              {c.centre_name.replace(' Procurement Centre', '')}
+                            </td>
+                            <td className="py-3 px-3 text-right font-semibold tabular-nums">{c.currently_waiting}</td>
+                            <td className="py-3 px-3 text-right font-semibold text-[#13462E] dark:text-emerald-300 tabular-nums">
+                              {c.today_served}
+                            </td>
+                            <td className="py-3 pl-3 text-right font-semibold text-[#9A5B13] dark:text-amber-300 tabular-nums">
+                              ~{Math.round(c.avg_wait_minutes)}m
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* ── SOS PRIORITY QUEUEING & STATUTORY PLEADING AUDIT TRAIL ───────── */}
-            <div id="priority-bumps-audit" className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-5 space-y-4">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/5">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-200 dark:border-amber-500/30 shrink-0">
-                      <Zap className="w-4 h-4" />
+              {/* SOS Priority Audit Trail */}
+              <div id="priority-bumps-audit" className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-5 space-y-4">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <h3 className="font-semibold text-[#16211B] dark:text-white text-[15px]">
+                        SOS Priority Queueing &amp; Statutory Pleading Audit Trail
+                      </h3>
+                      <span className="text-[11px] font-semibold text-[#9A5B13]">
+                        {priorityBumps.length} sealed record{priorityBumps.length === 1 ? '' : 's'}
+                      </span>
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-bold font-display text-slate-900 dark:text-white text-base sm:text-lg">
-                          *SOS - Priority Queueing & Statutory Pleading Audit Trail
-                        </h3>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 uppercase tracking-wider">
-                          {priorityBumps.length} Sealed Record{priorityBumps.length === 1 ? '' : 's'}
-                        </span>
+                    <p className="text-xs text-[#647169] mt-0.5">
+                      Emergency fast-track requests submitted by on-site Assayers and decided by the District Administrator.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="relative flex-1 sm:w-56">
+                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8E9991]" />
+                      <input
+                        type="text"
+                        value={bumpSearch}
+                        onChange={(e) => setBumpSearch(e.target.value)}
+                        placeholder="Search token, reason, farmer"
+                        className="input-field !pl-8 !pr-7 py-1.5 text-xs"
+                      />
+                      {bumpSearch && (
+                        <button
+                          onClick={() => setBumpSearch('')}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#647169] hover:text-[#16211B] cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+
+                    <select
+                      value={selectedBumpCentre}
+                      onChange={(e) => setSelectedBumpCentre(e.target.value)}
+                      className="input-field w-auto py-1.5 text-xs cursor-pointer"
+                    >
+                      <option value="all">All Mandi Centres ({priorityBumps.length})</option>
+                      {d?.centres?.map(c => (
+                        <option key={c.centre_id} value={c.centre_id}>
+                          {c.centre_name} ({priorityBumps.filter(b => b.centre_id === c.centre_id).length})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="p-3.5 bg-[#F8F0DC] rounded border border-[#E6D5AD] text-xs text-[#5F360A] leading-relaxed">
+                  <strong className="text-[#7C480E] block mb-0.5">Statutory Governance &amp; Pleading Directive (Rule 14-B)</strong>
+                  On-site Gate Assayers can submit emergency SOS requests for rain or spoilage risk, vehicle breakdown at the gate, or a certified vulnerable farmer. Only the District Administrator can approve or decline fast-track queueing. Every request is permanently sealed in the district audit trail.
+                </div>
+
+                {(() => {
+                  const filtered = priorityBumps.filter(b => {
+                    if (selectedBumpCentre !== 'all' && String(b.centre_id) !== String(selectedBumpCentre)) return false
+                    if (bumpSearch.trim()) {
+                      const q = bumpSearch.toLowerCase()
+                      const matchToken = b.token?.toLowerCase().includes(q)
+                      const matchFarmer = b.farmer_name?.toLowerCase().includes(q)
+                      const matchReason = (b.bump_reason || b.sos_reason)?.toLowerCase().includes(q)
+                      const matchAssayer = (b.sos_requested_by_name || b.bumped_by_name)?.toLowerCase().includes(q)
+                      const matchCrop = b.crop?.toLowerCase().includes(q)
+                      const matchCentre = b.centre_name?.toLowerCase().includes(q)
+                      if (!matchToken && !matchFarmer && !matchReason && !matchAssayer && !matchCrop && !matchCentre) return false
+                    }
+                    return true
+                  })
+
+                  if (filtered.length === 0) {
+                    return (
+                      <div className="text-center py-8 text-[#647169] border border-dashed border-[#DFE3DC] rounded">
+                        <p className="font-medium text-xs text-[#16211B] dark:text-slate-300">No SOS priority pleadings matching current filter</p>
+                        <p className="text-[11px] mt-0.5">All procurement centres operating strictly within scheduled slot sequences</p>
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Statutory oversight for emergency fast-track pleadings submitted by on-site Assayers and decided under District Admin discretion
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Filter and Search Bar */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="relative flex-1 sm:w-64">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      value={bumpSearch}
-                      onChange={(e) => setBumpSearch(e.target.value)}
-                      placeholder="Search token, reason, farmer..."
-                      className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:border-amber-500"
-                    />
-                    {bumpSearch && (
-                      <button
-                        onClick={() => setBumpSearch('')}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    )}
-                  </div>
-
-                  <select
-                    value={selectedBumpCentre}
-                    onChange={(e) => setSelectedBumpCentre(e.target.value)}
-                    className="px-3 py-1.5 text-xs bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-slate-800 dark:text-slate-200 font-semibold focus:outline-hidden cursor-pointer"
-                  >
-                    <option value="all">All Mandi Centres ({priorityBumps.length})</option>
-                    {d?.centres?.map(c => (
-                      <option key={c.centre_id} value={c.centre_id}>
-                        {c.centre_name} ({priorityBumps.filter(b => b.centre_id === c.centre_id).length})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Statutory Role Lock Directive Banner */}
-              <div className="p-3.5 bg-amber-50/70 dark:bg-amber-950/20 rounded-xl border border-amber-200/80 dark:border-amber-500/20 flex items-start gap-3 text-xs">
-                <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                <div className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                  <strong className="text-slate-900 dark:text-white">Statutory Governance & Pleading Directive (Rule 14-B):</strong> On-site Gate Assayers submit emergency SOS priority pleadings under contingency criteria (perishable produce at rain/spoilage risk, gate vehicle breakdown, certified vulnerable farmer). The District Administrator exercises sole discretionary authority to approve or decline fast-track queue jumps. Every request is permanently sealed in the district audit trail.
-                </div>
-              </div>
-
-              {/* Filtered Bump Cards */}
-              {(() => {
-                const filtered = priorityBumps.filter(b => {
-                  if (selectedBumpCentre !== 'all' && String(b.centre_id) !== String(selectedBumpCentre)) return false
-                  if (bumpSearch.trim()) {
-                    const q = bumpSearch.toLowerCase()
-                    const matchToken = b.token?.toLowerCase().includes(q)
-                    const matchFarmer = b.farmer_name?.toLowerCase().includes(q)
-                    const matchReason = (b.bump_reason || b.sos_reason)?.toLowerCase().includes(q)
-                    const matchAssayer = (b.sos_requested_by_name || b.bumped_by_name)?.toLowerCase().includes(q)
-                    const matchCrop = b.crop?.toLowerCase().includes(q)
-                    const matchCentre = b.centre_name?.toLowerCase().includes(q)
-                    if (!matchToken && !matchFarmer && !matchReason && !matchAssayer && !matchCrop && !matchCentre) return false
+                    )
                   }
-                  return true
-                })
 
-                if (filtered.length === 0) {
                   return (
-                    <div className="text-center py-8 text-slate-400 bg-slate-50/50 dark:bg-white/[0.02] rounded-xl border border-dashed border-slate-200 dark:border-white/10">
-                      <Zap className="w-7 h-7 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
-                      <p className="font-semibold text-xs text-slate-700 dark:text-slate-300">No SOS priority pleadings matching current filter</p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">All procurement centres operating strictly within scheduled slot sequences</p>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                      {filtered.map((b) => {
+                        const isPending = b.sos_status === 'PENDING'
+                        const isApproved = b.sos_status === 'APPROVED' || (b.is_bumped && b.sos_status !== 'REJECTED')
+                        const isRejected = b.sos_status === 'REJECTED'
+
+                        return (
+                          <div
+                            key={b.id}
+                            className="p-4 rounded bg-[#FAF9F5] dark:bg-white/[0.03] border border-[#DFE3DC] flex flex-col justify-between space-y-3"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold font-mono px-2 py-0.5 rounded bg-[#16211B] text-white">
+                                    {b.token}
+                                  </span>
+                                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded uppercase border ${
+                                    isPending ? 'bg-[#F8F0DC] text-[#9A5B13] border-[#E6D5AD]' :
+                                    isApproved ? 'bg-[#EAF0EA] text-[#13462E] border-[#D4DFD4]' :
+                                    'bg-red-50 text-red-700 border-red-200'
+                                  }`}>
+                                    {isPending ? 'SOS Pending' : isApproved ? 'SOS Authorized' : 'SOS Declined'}
+                                  </span>
+                                </div>
+                                <span className="text-[10px] font-mono text-[#647169] uppercase">{b.status}</span>
+                              </div>
+
+                              <div className="flex items-baseline justify-between gap-2">
+                                <p className="font-semibold text-[#16211B] dark:text-white text-sm truncate">{b.farmer_name}</p>
+                                <span className="text-[11px] text-[#647169] font-mono shrink-0">{b.farmer_mobile}</span>
+                              </div>
+                              <p className="text-xs text-[#526058] truncate mt-0.5">
+                                {b.centre_name} · {b.crop} ({b.expected_quantity_kg} kg)
+                              </p>
+
+                              <div className="mt-2.5 p-2.5 rounded bg-white dark:bg-[#101B16] border border-[#E2E5DE] space-y-1 text-xs">
+                                <div className="flex items-center justify-between text-[#526058]">
+                                  <span>Booked slot</span>
+                                  <span className="font-medium text-[#16211B] dark:text-white">{b.slot_time}</span>
+                                </div>
+                                <div className="flex items-center justify-between text-[#9A5B13]">
+                                  <span>SOS action</span>
+                                  <span className="font-semibold">
+                                    {isPending ? 'Awaiting Admin' : (b.early_lead_minutes ? `${b.early_lead_minutes}m before slot` : 'Advance Intake')}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="mt-2.5 p-2.5 rounded bg-[#F8F0DC]/80 border border-[#E6D5AD] text-xs">
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9A5B13] mb-0.5">
+                                  Assayer Statutory Plea
+                                </p>
+                                <p className="text-[#16211B] dark:text-slate-200 leading-snug">
+                                  "{b.bump_reason || b.sos_reason || 'Priority intake pleading submitted per gate inspection.'}"
+                                </p>
+                                {isRejected && b.sos_rejection_reason && (
+                                  <p className="text-[11px] text-red-700 mt-1 pt-1 border-t border-red-200">
+                                    <strong>Admin Denial:</strong> {b.sos_rejection_reason}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="pt-2 border-t border-[#E2E5DE] flex items-center justify-between text-[11px]">
+                              <span className="text-[#647169] truncate">
+                                By: <strong className="text-[#16211B] dark:text-slate-300">{b.sos_requested_by_name || b.bumped_by_name || 'Gate Assayer'}</strong>
+                              </span>
+                              <button
+                                onClick={() => setSelectedBumpRecord(b)}
+                                className="text-[#13462E] dark:text-emerald-400 font-semibold hover:underline cursor-pointer shrink-0 ml-2"
+                              >
+                                Inspect record →
+                              </button>
+                            </div>
+                          </div>
+                        )
+                      })}
                     </div>
                   )
-                }
-
-                return (
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                    {filtered.map((b) => {
-                      const isPending = b.sos_status === 'PENDING'
-                      const isApproved = b.sos_status === 'APPROVED' || (b.is_bumped && b.sos_status !== 'REJECTED')
-                      const isRejected = b.sos_status === 'REJECTED'
-
-                      return (
-                        <div
-                          key={b.id}
-                          className="p-4 rounded-2xl bg-slate-50/70 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 hover:border-amber-400/60 dark:hover:border-amber-500/40 transition-all flex flex-col justify-between space-y-3 group shadow-2xs"
-                        >
-                          <div>
-                            {/* Token & Priority Badge */}
-                            <div className="flex items-center justify-between gap-2 mb-2">
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-sm font-extrabold font-mono px-2.5 py-0.5 rounded-lg bg-amber-500 text-white shadow-2xs">
-                                  {b.token}
-                                </span>
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border ${
-                                  isPending ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/40' :
-                                  isApproved ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40' :
-                                  'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border-red-300 dark:border-red-500/40'
-                                }`}>
-                                  {isPending ? '⏳ SOS Pending' : isApproved ? '✓ SOS Authorized' : '✕ SOS Declined'}
-                                </span>
-                              </div>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                                b.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30' :
-                                b.status === 'PROCESSING' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30' :
-                                'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
-                              }`}>
-                                {b.status}
-                              </span>
-                            </div>
-
-                            {/* Farmer & Centre info */}
-                            <div className="space-y-0.5">
-                              <div className="flex items-baseline justify-between gap-2">
-                                <p className="font-bold text-slate-900 dark:text-white text-sm truncate">{b.farmer_name}</p>
-                                <span className="text-[11px] text-slate-500 font-mono shrink-0">{b.farmer_mobile}</span>
-                              </div>
-                              <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
-                                {b.centre_name} · <strong className="text-slate-700 dark:text-slate-300">{b.crop}</strong> ({b.expected_quantity_kg} kg)
-                              </p>
-                            </div>
-
-                            {/* Timing Comparison: Scheduled Slot vs Early Intake */}
-                            <div className="mt-2.5 p-2.5 rounded-xl bg-white dark:bg-[#0a101d] border border-slate-200/60 dark:border-white/5 space-y-1.5 text-xs">
-                              <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
-                                <span className="flex items-center gap-1 text-[11px]">
-                                  <Clock className="w-3 h-3 text-slate-400" /> Booked Slot:
-                                </span>
-                                <span className="font-semibold text-slate-800 dark:text-slate-200">{b.slot_time}</span>
-                              </div>
-                              <div className="flex items-center justify-between text-amber-700 dark:text-amber-400">
-                                <span className="flex items-center gap-1 text-[11px]">
-                                  <Zap className="w-3 h-3 text-amber-500" /> SOS Action:
-                                </span>
-                                <span className="font-bold">
-                                  {isPending ? 'Awaiting District Admin' : (b.early_lead_minutes ? `Dispatched ${b.early_lead_minutes}m before slot` : 'Advance Intake')}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* Sealed Statutory Reason Highlight */}
-                            <div className="mt-2.5 p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/90 dark:border-amber-500/30 text-xs">
-                              <div className="flex items-center justify-between gap-1 mb-1">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 flex items-center gap-1">
-                                  <ShieldCheck className="w-3 h-3 text-amber-600 dark:text-amber-400" /> Assayer Statutory Plea:
-                                </span>
-                                <span className="text-[9px] font-mono text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/40 px-1.5 py-0.5 rounded font-semibold">
-                                  Sealed
-                                </span>
-                              </div>
-                              <p className="font-semibold text-slate-900 dark:text-slate-100 leading-snug">
-                                "{b.bump_reason || b.sos_reason || 'Priority intake pleading submitted per gate inspection.'}"
-                              </p>
-                              {isRejected && b.sos_rejection_reason && (
-                                <p className="text-[11px] text-red-700 dark:text-red-300 font-medium mt-1.5 pt-1.5 border-t border-red-200 dark:border-red-500/20">
-                                  <strong>Admin Denial:</strong> {b.sos_rejection_reason}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Authorizing Official & Modal Trigger */}
-                          <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 flex items-center justify-between text-[11px]">
-                            <span className="text-slate-500 dark:text-slate-400 truncate">
-                              Plea by: <strong className="text-slate-700 dark:text-slate-300">{b.sos_requested_by_name || b.bumped_by_name || 'Gate Assayer'}</strong>
-                            </span>
-                            <button
-                              onClick={() => setSelectedBumpRecord(b)}
-                              className="text-amber-700 dark:text-amber-400 font-bold hover:underline cursor-pointer shrink-0 ml-2"
-                            >
-                              Inspect Audit Record →
-                            </button>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )
-              })()}
+                })()}
+              </div>
             </div>
           </div>
         )}
@@ -1266,111 +1127,82 @@ export default function AdminApp() {
         {/* ── TAB 2: IMPACT & SCALABILITY ──────────────────────────────────── */}
         {tab === 'impact' && (
           <div className="space-y-6 animate-fade-in">
-            {/* Impact Headline */}
-            <div className="bg-gradient-to-r from-emerald-950 via-[#0b3d27] to-teal-950 rounded-3xl p-6 text-white shadow-xl border border-emerald-500/30">
-              <div className="flex items-center gap-2 mb-2 text-amber-300 text-xs font-semibold uppercase tracking-wider">
-                <ShieldCheck className="w-4 h-4" />
-                Impact & Post-Deployment Validation
-              </div>
-              <h2 className="text-2xl font-bold mb-2 font-display">Measurable Farmer Time & Congestion Reduction</h2>
-              <p className="text-emerald-100 text-sm max-w-3xl leading-relaxed">
+            <div className="bg-[#13462E] rounded p-6 sm:p-7 text-white border border-[#0E3522]">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-emerald-200/80 font-semibold mb-2">
+                IMPACT &amp; POST-DEPLOYMENT VALIDATION
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-normal text-white mb-2">
+                Measurable Farmer Time &amp; Congestion Reduction
+              </h2>
+              <p className="text-emerald-100/85 text-xs sm:text-sm max-w-3xl leading-relaxed">
                 Evaluated against the published operational baseline (90-minute paper queue wait).
                 KrishiConnect delivers an auditable <strong>{impactData?.current_performance?.wait_reduction_percent || 70}% reduction in farmer waiting time</strong>,
                 saving over <strong>{impactData?.current_performance?.farmer_hours_saved || 1600} farmer hours</strong> across 30 days of operation.
               </p>
             </div>
 
-            {/* Core Impact Metrics Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="bg-white dark:bg-[#0a101d] rounded-2xl p-5 border border-slate-200 dark:border-white/10 shadow-sm">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-                  <span>Measured Avg Wait</span>
-                  <span className="text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-semibold">Active</span>
-                </div>
-                <div className="text-3xl font-bold font-display text-emerald-600 dark:text-emerald-400">
+            <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#E2E5DE]">
+              <div className="p-5">
+                <p className="text-xs text-[#647169] mb-1">Measured Avg Wait</p>
+                <p className="text-2xl sm:text-3xl font-semibold text-[#13462E] dark:text-emerald-300 tabular-nums">
                   {impactData?.current_performance?.avg_measured_wait_minutes || 26.7}m
-                </div>
-                <p className="text-xs text-slate-400 mt-1">vs 90.0m paper queue baseline</p>
+                </p>
+                <p className="text-[11px] text-[#8E9991] mt-1">vs 90.0m paper queue baseline</p>
               </div>
-
-              <div className="bg-white dark:bg-[#0a101d] rounded-2xl p-5 border border-slate-200 dark:border-white/10 shadow-sm">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-                  <span>Wait Time Reduction</span>
-                  <ArrowDownRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <div className="text-3xl font-bold font-display text-emerald-600 dark:text-emerald-400">
+              <div className="p-5">
+                <p className="text-xs text-[#647169] mb-1">Wait Time Reduction</p>
+                <p className="text-2xl sm:text-3xl font-semibold text-[#13462E] dark:text-emerald-300 tabular-nums">
                   {impactData?.current_performance?.wait_reduction_percent || 70.3}%
-                </div>
-                <p className="text-xs text-slate-400 mt-1">Efficiency gain per farmer</p>
+                </p>
+                <p className="text-[11px] text-[#8E9991] mt-1">Efficiency gain per farmer</p>
               </div>
-
-              <div className="bg-white dark:bg-[#0a101d] rounded-2xl p-5 border border-slate-200 dark:border-white/10 shadow-sm">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-                  <span>Farmer Hours Saved</span>
-                  <Sparkles className="w-4 h-4 text-amber-500" />
-                </div>
-                <div className="text-3xl font-bold font-display text-amber-600 dark:text-amber-400">
+              <div className="p-5">
+                <p className="text-xs text-[#647169] mb-1">Farmer Hours Saved</p>
+                <p className="text-2xl sm:text-3xl font-semibold text-[#9A5B13] dark:text-amber-300 tabular-nums">
                   {impactData?.current_performance?.farmer_hours_saved || 1669} hrs
-                </div>
-                <p className="text-xs text-slate-400 mt-1">Productive farming time returned</p>
+                </p>
+                <p className="text-[11px] text-[#8E9991] mt-1">Productive farming time returned</p>
               </div>
-
-              <div className="bg-white dark:bg-[#0a101d] rounded-2xl p-5 border border-slate-200 dark:border-white/10 shadow-sm">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-                  <span>Payment Settlement</span>
-                  <CheckCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div className="text-3xl font-bold font-display text-blue-600 dark:text-blue-400">
+              <div className="p-5">
+                <p className="text-xs text-[#647169] mb-1">Payment Settlement</p>
+                <p className="text-2xl sm:text-3xl font-semibold text-[#16211B] dark:text-white tabular-nums">
                   {impactData?.payment_efficiency?.settlement_rate_percent || 100}%
-                </div>
-                <p className="text-xs text-slate-400 mt-1">₹{((impactData?.payment_efficiency?.total_amount_paid_inr || 0) / 100000).toFixed(2)} Lakhs disbursed</p>
+                </p>
+                <p className="text-[11px] text-[#8E9991] mt-1">
+                  ₹{((impactData?.payment_efficiency?.total_amount_paid_inr || 0) / 100000).toFixed(2)} Lakhs disbursed
+                </p>
               </div>
             </div>
 
-            {/* Before vs After Comparison Table */}
-            <div className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-6">
-              <h3 className="text-base font-bold font-display text-slate-900 dark:text-white mb-4">Before vs After Deployment Benchmark</h3>
+            <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-6">
+              <h3 className="font-semibold text-[#16211B] dark:text-white text-base mb-4">
+                Before vs After Deployment Benchmark
+              </h3>
               <div className="overflow-x-auto">
-                <table className="w-full text-xs sm:text-sm text-left">
+                <table className="w-full text-xs sm:text-sm text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 text-xs uppercase bg-slate-50/50 dark:bg-white/5">
-                      <th className="py-3 px-4">Evaluation Dimension</th>
-                      <th className="py-3 px-4 text-red-600 dark:text-red-400">Traditional Physical Queue (Paper)</th>
-                      <th className="py-3 px-4 text-emerald-600 dark:text-emerald-400">KrishiConnect Digital Platform</th>
-                      <th className="py-3 px-4 text-right">Advantage</th>
+                    <tr className="border-b border-[#E2E5DE] text-[#647169] text-[11px] uppercase tracking-wider">
+                      <th className="py-3 pr-4">Evaluation Dimension</th>
+                      <th className="py-3 px-4">Traditional Physical Queue (Paper)</th>
+                      <th className="py-3 px-4 text-[#13462E]">KrishiConnect Digital Platform</th>
+                      <th className="py-3 pl-4 text-right">Advantage</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                    <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-200">Average Wait Time</td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-400">90 minutes avg (field research)</td>
-                      <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">~27 minutes avg (measured)</td>
-                      <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">70% Faster</td>
-                    </tr>
-                    <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-200">Queue Visibility</td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-400">Zero visibility; blind physical queue in sun</td>
-                      <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Live token display + ETA & WebSocket push</td>
-                      <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">100% Real-time</td>
-                    </tr>
-                    <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-200">Centre Selection</td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-400">Fixed to nearest; causes massive bottlenecks</td>
-                      <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Multi-signal AI recommender balances load</td>
-                      <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">Load-Balanced</td>
-                    </tr>
-                    <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-200">Payment Reconciliation</td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-400">Handwritten receipts, 3-7 day bank delays</td>
-                      <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Auto-calculated MSP invoice & instant status</td>
-                      <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">&lt; 24 Hour Target</td>
-                    </tr>
-                    <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-200">Counter Concurrency</td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-slate-400">Frequent operator double-calling & disputes</td>
-                      <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">Row-level transactional locking (SKIP LOCKED)</td>
-                      <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">Zero Double-Call</td>
-                    </tr>
+                  <tbody className="divide-y divide-[#E2E5DE]">
+                    {[
+                      ['Average Wait Time', '90 minutes avg (field research)', '~27 minutes avg (measured)', '70% Faster'],
+                      ['Queue Visibility', 'Zero visibility; blind physical queue', 'Live token display + ETA & WebSocket push', '100% Real-time'],
+                      ['Centre Selection', 'Fixed to nearest; causes bottlenecks', 'Multi-signal AI recommender balances load', 'Load-Balanced'],
+                      ['Payment Reconciliation', 'Handwritten receipts, 3-7 day delays', 'Auto-calculated MSP invoice & instant status', '< 24 Hour Target'],
+                      ['Counter Concurrency', 'Frequent double-calling & disputes', 'Row-level transactional locking (SKIP LOCKED)', 'Zero Double-Call'],
+                    ].map(([dim, before, after, adv], i) => (
+                      <tr key={i}>
+                        <td className="py-3 pr-4 font-medium text-[#16211B] dark:text-white">{dim}</td>
+                        <td className="py-3 px-4 text-[#526058]">{before}</td>
+                        <td className="py-3 px-4 text-[#13462E] dark:text-emerald-300 font-medium">{after}</td>
+                        <td className="py-3 pl-4 text-right text-[#13462E] dark:text-emerald-300 font-semibold">{adv}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -1378,75 +1210,68 @@ export default function AdminApp() {
           </div>
         )}
 
-        {/* ── TAB 4: AI & DATA TRANSPARENCY ────────────────────────────────── */}
+        {/* ── TAB 3: AI & DATA TRANSPARENCY ────────────────────────────────── */}
         {tab === 'ai_data' && (
           <div className="space-y-6 animate-fade-in">
-            <div className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <Cpu className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-                <div>
-                  <h2 className="text-lg font-bold font-display text-slate-900 dark:text-white">KrishiConnect AI & Machine Intelligence Architecture</h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Auditable statistical models designed specifically for public agricultural procurement</p>
-                </div>
-              </div>
+            <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-6">
+              <p className="eyebrow mb-1">ARCHITECTURE MANIFEST</p>
+              <h2 className="font-serif text-2xl font-normal text-[#16211B] dark:text-white">
+                KrishiConnect AI &amp; Machine Intelligence Architecture
+              </h2>
+              <p className="text-xs text-[#647169] mt-1">
+                Auditable statistical models designed specifically for public agricultural procurement
+              </p>
 
-              <div className="grid md:grid-cols-2 gap-4 mt-4">
-                <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-100 dark:border-emerald-500/20 space-y-2">
-                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider bg-emerald-100 dark:bg-emerald-900/50 px-2 py-0.5 rounded-md">Model 1</span>
-                  <h3 className="font-bold text-slate-900 dark:text-white">EMA Wait-Time Predictor</h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Exponential Moving Average over 7-day rolling window of measured completed transactions (<code className="bg-white dark:bg-[#0e1626] px-1 py-0.5 rounded border border-emerald-200 dark:border-emerald-500/30">α = 0.35</code>).
-                    Dynamically blends live queue pressure delta. Captures shift variations, crop weighing times, and day-of-week patterns that static rules miss.
+              <div className="grid md:grid-cols-2 gap-4 mt-5">
+                <div className="p-4 bg-[#EAF0EA] dark:bg-[#15241D] rounded border border-[#D4DFD4] space-y-1.5">
+                  <span className="eyebrow">Model 01</span>
+                  <h3 className="font-semibold text-[#16211B] dark:text-white text-sm">EMA Wait-Time Predictor</h3>
+                  <p className="text-xs text-[#35413A] dark:text-slate-300 leading-relaxed">
+                    Exponential Moving Average over 7-day rolling window of measured completed transactions (<code>α = 0.35</code>).
+                    Dynamically blends live queue pressure delta to capture shift variations and crop weighing times.
                   </p>
                 </div>
 
-                <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-2xl border border-blue-100 dark:border-blue-500/20 space-y-2">
-                  <span className="text-xs font-bold text-blue-800 dark:text-blue-300 uppercase tracking-wider bg-blue-100 dark:bg-blue-900/50 px-2 py-0.5 rounded-md">Model 2</span>
-                  <h3 className="font-bold text-slate-900 dark:text-white">Weighted Multi-Signal Recommender</h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div className="p-4 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#DFE3DC] space-y-1.5">
+                  <span className="eyebrow">Model 02</span>
+                  <h3 className="font-semibold text-[#16211B] dark:text-white text-sm">Weighted Multi-Signal Recommender</h3>
+                  <p className="text-xs text-[#526058] dark:text-slate-300 leading-relaxed">
                     Evaluates centres across 5 normalized signals: Door-to-door travel time (40%), Queue load pressure (25%), Slot availability (15%), Historical throughput (12%), and Village proximity (8%).
-                    Prevents cluster congestion at single centres.
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Data Manifest & Dataset Origin */}
-            <div className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                  Dataset Origin & Modelling Sources
-                </h3>
-                <span className="text-xs bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 px-2.5 py-1 rounded-full font-semibold border border-amber-200 dark:border-amber-500/30">
-                  Data Transparency Manifest
-                </span>
+            <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#E2E5DE] pb-3">
+                <h3 className="font-semibold text-[#16211B] dark:text-white text-sm">Dataset Origin &amp; Modelling Sources</h3>
+                <span className="text-xs text-[#9A5B13] font-medium">Data Transparency Manifest</span>
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs text-[#526058] leading-relaxed">
                 {aiDataInfo?.summary || (
                   "KrishiConnect uses a synthetic dataset modelled on West Bengal Agricultural Marketing Board (WBAMB) operational patterns, authentic Kharif 2025-26 MSP rates, and Howrah district geography."
                 )}
               </p>
 
-              <div className="grid md:grid-cols-2 gap-3 pt-2">
-                <div className="p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-200/70 dark:border-white/10">
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Authentic Modelling Benchmarks</p>
-                  <ul className="text-xs text-slate-500 dark:text-slate-400 space-y-1 list-disc list-inside">
-                    <li>WBAMB Annual Report 2023-24 (Throughput & counter metrics)</li>
+              <div className="grid md:grid-cols-2 gap-4 pt-1">
+                <div className="p-4 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#E2E5DE]">
+                  <p className="text-xs font-semibold text-[#16211B] dark:text-white mb-2">Authentic Modelling Benchmarks</p>
+                  <ul className="text-xs text-[#526058] space-y-1 list-disc list-inside">
+                    <li>WBAMB Annual Report 2023-24 (Throughput &amp; counter metrics)</li>
                     <li>CACP Kharif 2025-26 Gazette (Govt of India MSP rates)</li>
                     <li>West Bengal e-Krishi Patashala geodata (Howrah coordinates)</li>
                     <li>Published operational baseline (90 min wait)</li>
                   </ul>
                 </div>
 
-                <div className="p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-200/70 dark:border-white/10">
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Live Database Snapshot</p>
-                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300 mt-2">
-                    <div>Total Transactions: <strong>{aiDataInfo?.live_db_snapshot?.total_queue_entries || 1642}</strong></div>
-                    <div>Historical Window: <strong>30 Days</strong></div>
-                    <div>Procurement Centres: <strong>{aiDataInfo?.live_db_snapshot?.procurement_centres || 4}</strong></div>
-                    <div>Privacy Compliance: <strong>Zero Real PII</strong></div>
+                <div className="p-4 bg-[#FAF9F5] dark:bg-white/5 rounded border border-[#E2E5DE]">
+                  <p className="text-xs font-semibold text-[#16211B] dark:text-white mb-2">Live Database Snapshot</p>
+                  <div className="grid grid-cols-2 gap-2.5 text-xs text-[#526058] mt-2">
+                    <div>Total Transactions: <strong className="text-[#16211B] dark:text-white">{aiDataInfo?.live_db_snapshot?.total_queue_entries || 1642}</strong></div>
+                    <div>Historical Window: <strong className="text-[#16211B] dark:text-white">30 Days</strong></div>
+                    <div>Procurement Centres: <strong className="text-[#16211B] dark:text-white">{aiDataInfo?.live_db_snapshot?.procurement_centres || 4}</strong></div>
+                    <div>Privacy Compliance: <strong className="text-[#13462E]">Zero Real PII</strong></div>
                   </div>
                 </div>
               </div>
@@ -1454,38 +1279,35 @@ export default function AdminApp() {
           </div>
         )}
 
-        {/* ── TAB 5: MSP REFERENCE RATES ──────────────────────────────────── */}
+        {/* ── TAB 4: MSP REFERENCE RATES ──────────────────────────────────── */}
         {tab === 'msp' && (
           <div className="space-y-6 animate-fade-in">
-            <div className="bg-white dark:bg-[#0a101d] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100 dark:border-white/10">
+            <div className="bg-white dark:bg-[#101B16] rounded border border-[#DFE3DC] p-6">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E2E5DE]">
                 <div>
-                  <h2 className="text-lg font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
-                    <Wheat className="w-5 h-5 text-amber-500" />
+                  <p className="eyebrow mb-1">STATUTORY FLOOR RATES</p>
+                  <h2 className="font-serif text-2xl font-normal text-[#16211B] dark:text-white">
                     Government Minimum Support Price (MSP) Gazette
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#647169] mt-0.5">
                     Season: {mspData?.season || 'Kharif 2025-26'} · Commission for Agricultural Costs and Prices (CACP), GoI · State: West Bengal
                   </p>
                 </div>
-                <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-full text-xs font-semibold border border-emerald-200 dark:border-emerald-500/30 self-start">
-                  Statutory Floor Rates
-                </span>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-xs sm:text-sm text-left">
+                <table className="w-full text-xs sm:text-sm text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 text-xs uppercase bg-slate-50/50 dark:bg-white/5">
-                      <th className="py-3 px-4">Commodity / Crop</th>
+                    <tr className="border-b border-[#E2E5DE] text-[#647169] text-[11px] uppercase tracking-wider">
+                      <th className="py-3 pr-4">Commodity / Crop</th>
                       <th className="py-3 px-4">Base MSP (₹ / Qtl)</th>
-                      <th className="py-3 px-4 text-emerald-700 dark:text-emerald-400 font-bold">Grade A (100% FAQ)</th>
-                      <th className="py-3 px-4 text-blue-700 dark:text-blue-400 font-bold">Grade B (-2% Value Cut)</th>
+                      <th className="py-3 px-4 text-[#13462E]">Grade A (100% FAQ)</th>
+                      <th className="py-3 px-4">Grade B (-2% Value Cut)</th>
                       <th className="py-3 px-4">Grade B Cut (₹/kg)</th>
-                      <th className="py-3 px-4">Statutory Status</th>
+                      <th className="py-3 pl-4 text-right">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                  <tbody className="divide-y divide-[#E2E5DE]">
                     {(mspData?.rates || [
                       { crop: 'Paddy', common_grade_per_quintal: 2300, a_grade_per_quintal: 2320, per_kg: 23.0, grade_a_per_kg: 23.0, grade_b_per_kg: 22.54, grade_b_deduction_per_kg: 0.46 },
                       { crop: 'Wheat', common_grade_per_quintal: 2275, a_grade_per_quintal: 2275, per_kg: 22.75, grade_a_per_kg: 22.75, grade_b_per_kg: 22.29, grade_b_deduction_per_kg: 0.46 },
@@ -1499,17 +1321,13 @@ export default function AdminApp() {
                       const gradeBRate = r.grade_b_per_kg || (Math.round(r.per_kg * 0.98 * 100) / 100)
                       const cut = r.grade_b_deduction_per_kg || (Math.round((gradeARate - gradeBRate) * 100) / 100)
                       return (
-                        <tr key={idx} className="hover:bg-slate-50/80 dark:hover:bg-white/5 transition-colors">
-                          <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">{r.crop}</td>
-                          <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">₹{r.common_grade_per_quintal.toLocaleString('en-IN')}</td>
-                          <td className="py-3.5 px-4 font-extrabold text-emerald-700 dark:text-emerald-400 text-base">₹{gradeARate.toFixed(2)}/kg</td>
-                          <td className="py-3.5 px-4 font-bold text-blue-700 dark:text-blue-400">₹{gradeBRate.toFixed(2)}/kg</td>
-                          <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono text-xs">-₹{cut.toFixed(2)}</td>
-                          <td className="py-3.5 px-4">
-                            <span className="bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-emerald-200 dark:border-emerald-500/30">
-                              Active Gradewise MSP
-                            </span>
-                          </td>
+                        <tr key={idx} className="hover:bg-[#FAF9F5] dark:hover:bg-white/[0.02]">
+                          <td className="py-3.5 pr-4 font-semibold text-[#16211B] dark:text-white">{r.crop}</td>
+                          <td className="py-3.5 px-4 tabular-nums">₹{r.common_grade_per_quintal.toLocaleString('en-IN')}</td>
+                          <td className="py-3.5 px-4 font-semibold text-[#13462E] dark:text-emerald-300 tabular-nums">₹{gradeARate.toFixed(2)}/kg</td>
+                          <td className="py-3.5 px-4 font-medium tabular-nums">₹{gradeBRate.toFixed(2)}/kg</td>
+                          <td className="py-3.5 px-4 text-[#647169] font-mono text-xs">-₹{cut.toFixed(2)}</td>
+                          <td className="py-3.5 pl-4 text-right text-xs font-medium text-[#13462E]">Active MSP</td>
                         </tr>
                       )
                     })}
@@ -1517,23 +1335,19 @@ export default function AdminApp() {
                 </table>
               </div>
 
-              <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-300 space-y-1">
-                <p className="font-bold flex items-center gap-1.5 font-display">
-                  <Info className="w-4 h-4" />
-                  Statutory Automatic Gradewise Pricing Directives:
-                </p>
+              <div className="mt-5 p-4 bg-[#F8F0DC] rounded border border-[#E6D5AD] text-xs text-[#5F360A] space-y-1">
+                <p className="font-semibold text-[#7C480E]">Statutory Automatic Gradewise Pricing Directives</p>
                 <p className="leading-relaxed">
                   Procurement centres are legally mandated to disburse at or above the official MSP floor price.
                   KrishiConnect enforces the statutory Food Corporation of India (FCI) value cut schedule:
-                  Grade A produce receives 100% MSP payout, while Grade B produce (within permissible tolerance) automatically applies a 2% value cut adjustment to protect public procurement standards while preventing distress rejection of farmer lots.
+                  Grade A produce receives 100% MSP payout, while Grade B produce (within permissible tolerance) automatically applies a 2% value cut adjustment.
                 </p>
               </div>
             </div>
           </div>
         )}
-      </div>
+      </main>
 
-      {/* SOS Priority Queueing & Statutory Audit Detail Modal */}
       <SOSAuditModal
         record={selectedBumpRecord}
         onClose={() => setSelectedBumpRecord(null)}
@@ -1545,7 +1359,6 @@ export default function AdminApp() {
         actionLoadingId={actionLoadingId}
       />
 
-      {/* Reject SOS Modal */}
       <RejectSOSModal
         entry={rejectModalEntry}
         onClose={() => setRejectModalEntry(null)}

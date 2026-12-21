@@ -651,41 +651,40 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} />
 
-      <div className="relative bg-white dark:bg-[#0a101d] w-full sm:max-w-lg sm:rounded-3xl rounded-t-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 flex flex-col h-[600px] max-h-[90vh] overflow-hidden">
+      <div className="relative bg-white dark:bg-[#101B16] w-full sm:max-w-lg rounded-t sm:rounded shadow-2xl border border-[#DFE3DC] flex flex-col h-[600px] max-h-[90vh] overflow-hidden">
 
         {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-950 via-[#0b3d27] to-emerald-900 px-5 py-4 flex items-center justify-between text-white shrink-0 border-b border-emerald-800/60">
+        <div className="bg-[#13462E] px-5 py-4 flex items-center justify-between text-white shrink-0 border-b border-[#0E3522]">
           <div className="flex items-center gap-3">
-            <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-900/40 ring-2 ring-white/20 shrink-0">
-              <Sparkles className="w-5 h-5 text-amber-200 animate-pulse" />
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full ring-2 ring-emerald-950" />
+            <div className="w-9 h-9 rounded bg-white/15 flex items-center justify-center text-white shrink-0">
+              <Sparkles className="w-4 h-4 text-emerald-200" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-white text-base font-display">
+                <h3 className="font-serif text-lg font-normal text-white">
                   {language === 'bn' ? 'কৃষি সহায়ক এআই' : language === 'hi' ? 'कृषि सहायक एआई' : 'Krishi AI Sahayak'}
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/15 text-emerald-100">
                   Krishi AI
                 </span>
               </div>
-              <p className="text-[11px] text-emerald-200/90 font-medium">
+              <p className="text-[11px] text-emerald-200/80">
                 {language === 'bn' ? '২৪x৭ সরকারি মান্ডি সহায়িকা • বিনামূল্যে' : language === 'hi' ? '24x7 सरकारी मंडी सलाहकार • निःशुल्क' : '24/7 Mandi Procurement Advisor • Free'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-white/10 text-emerald-200 hover:text-white rounded-xl transition-colors cursor-pointer"
+            className="p-1.5 hover:bg-white/10 text-emerald-100 hover:text-white rounded transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Message Feed */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50/50 dark:bg-slate-950/40">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-[#FAF9F5] dark:bg-[#09110D]">
           {messages.map((m, idx) => (
             <div
               key={idx}
@@ -702,10 +701,10 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
                 </div>
 
                 {/* Bubble */}
-                <div className={`p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${
+                <div className={`p-3.5 rounded text-xs sm:text-sm leading-relaxed ${
                   m.role === 'user'
-                    ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-tr-xs whitespace-pre-line'
-                    : 'bg-white dark:bg-[#0e1626] text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-white/10 rounded-tl-xs'
+                    ? 'bg-[#13462E] text-white whitespace-pre-line'
+                    : 'bg-white dark:bg-[#101B16] text-[#16211B] dark:text-slate-100 border border-[#DFE3DC]'
                 }`}>
                   {m.role === 'user' ? m.content : <FormattedMessage content={m.content} />}
 
@@ -789,7 +788,7 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
         </div>
 
         {/* Input Bar */}
-        <div className="p-3 sm:p-4 bg-white dark:bg-[#0a101d] border-t border-slate-200/80 dark:border-white/10 shrink-0">
+        <div className="p-3 sm:p-4 bg-white dark:bg-[#101B16] border-t border-[#E2E5DE] shrink-0">
           <form
             onSubmit={(e) => { e.preventDefault(); handleSend(); }}
             className="flex items-center gap-2"
@@ -799,19 +798,19 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
               type="button"
               onClick={toggleVoiceInput}
               disabled={loading || isTranscribing}
-              className={`p-2.5 rounded-2xl transition-all cursor-pointer shrink-0 disabled:opacity-60 ${
+              className={`p-2.5 rounded transition-colors cursor-pointer shrink-0 disabled:opacity-60 border ${
                 isListening
-                  ? 'bg-red-600 text-white shadow-lg shadow-red-600/40 animate-pulse'
-                  : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+                  ? 'bg-red-600 border-red-600 text-white animate-pulse'
+                  : 'bg-[#EAF0EA] dark:bg-[#15241D] border-[#D4DFD4] text-[#13462E] dark:text-emerald-300 hover:bg-[#DCE7DC]'
               }`}
               title={isListening ? 'Tap to stop recording' : 'Speak question'}
             >
               {isTranscribing ? (
-                <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-[#13462E] border-t-transparent rounded-full animate-spin" />
               ) : isListening ? (
-                <MicOff className="w-5 h-5" />
+                <MicOff className="w-4 h-4" />
               ) : (
-                <Mic className="w-5 h-5" />
+                <Mic className="w-4 h-4" />
               )}
             </button>
 
@@ -828,16 +827,16 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
                   : (ASK_ANYTHING_MAP[language] || ASK_ANYTHING_MAP.en)
               }
               disabled={loading || isListening || isTranscribing}
-              className="flex-1 bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2.5 rounded-2xl text-xs sm:text-sm border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition-all placeholder:text-slate-400"
+              className="input-field flex-1"
             />
 
             {/* Send button */}
             <button
               type="submit"
               disabled={!input.trim() || loading}
-              className="p-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-md shadow-emerald-700/20 transition-all cursor-pointer shrink-0 active:scale-95"
+              className="p-2.5 rounded bg-[#13462E] hover:bg-[#0E3522] disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors cursor-pointer shrink-0"
             >
-              <Send className="w-5 h-5" />
+              <Send className="w-4 h-4" />
             </button>
           </form>
         </div>

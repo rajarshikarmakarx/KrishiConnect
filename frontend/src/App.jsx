@@ -19,10 +19,10 @@ function HomeRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#060a12]">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F5] dark:bg-[#09110D]">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-600 dark:text-slate-400 font-medium">Loading...</p>
+          <div className="w-8 h-8 border-2 border-[#13462E] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-[#526058] dark:text-slate-400 text-xs font-medium">Loading...</p>
         </div>
       </div>
     )
@@ -43,10 +43,8 @@ function LoginRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#060a12]">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        </div>
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F5] dark:bg-[#09110D]">
+        <div className="w-8 h-8 border-2 border-[#13462E] border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
@@ -66,10 +64,10 @@ function FarmerRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#060a12]">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F5] dark:bg-[#09110D]">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-600 dark:text-slate-400 font-medium">{t('common.loading_app')}</p>
+          <div className="w-8 h-8 border-2 border-[#13462E] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-[#526058] dark:text-slate-400 text-xs font-medium">{t('common.loading_app')}</p>
         </div>
       </div>
     )
@@ -83,7 +81,7 @@ function FarmerRoute() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#060a12]">
+    <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#09110D]">
       <FarmerApp />
     </div>
   )
@@ -95,10 +93,8 @@ function AdminLoginRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#060a12]">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-emerald-600 dark:border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        </div>
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F5] dark:bg-[#09110D]">
+        <div className="w-8 h-8 border-2 border-[#13462E] border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
@@ -116,10 +112,10 @@ function AdminRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#060a12] text-slate-900 dark:text-white">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F5] dark:bg-[#09110D] text-[#16211B] dark:text-white">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-emerald-600 dark:border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-600 dark:text-slate-400 font-medium text-sm">Loading Management Portal...</p>
+          <div className="w-8 h-8 border-2 border-[#13462E] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-[#526058] dark:text-slate-400 font-medium text-xs">Loading Management Portal...</p>
         </div>
       </div>
     )
@@ -129,18 +125,18 @@ function AdminRoute() {
 
   if (user.role === 'farmer') {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#060a12] text-slate-900 dark:text-white flex items-center justify-center p-4">
-        <div className="max-w-md p-6 sm:p-8 text-center space-y-4 bg-white/95 dark:bg-[#0a101d]/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-xl">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
-            <AlertTriangle className="w-6 h-6" />
+      <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#09110D] text-[#16211B] dark:text-white flex items-center justify-center p-4">
+        <div className="max-w-md p-6 sm:p-8 text-center space-y-4 bg-white dark:bg-[#101B16] border border-[#DFE3DC] rounded">
+          <div className="w-10 h-10 rounded bg-[#F8F0DC] border border-[#E6D5AD] text-[#9A5B13] flex items-center justify-center mx-auto">
+            <AlertTriangle className="w-5 h-5" />
           </div>
-          <h2 className="text-xl font-bold font-display">Access Denied</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          <h2 className="font-serif text-2xl font-normal">Access Denied</h2>
+          <p className="text-xs sm:text-sm text-[#526058] dark:text-slate-400 leading-relaxed">
             You are logged in as a Farmer ({user.full_name}). The /admin portal is restricted to Procurement Officers and District Admins.
           </p>
           <Link
             to="/dashboard"
-            className="inline-block btn-primary font-semibold py-2.5 px-6 rounded-full text-sm shadow-md cursor-pointer"
+            className="inline-block btn-primary py-2.5 px-6 text-xs sm:text-sm cursor-pointer"
           >
             Go to Farmer Portal
           </Link>
@@ -150,7 +146,7 @@ function AdminRoute() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#060a12]">
+    <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#09110D]">
       {user.role === 'operator' && <OperatorApp />}
       {user.role === 'admin' && <AdminApp />}
     </div>
@@ -169,22 +165,22 @@ function AppToaster() {
       toastOptions={{
         duration: 3800,
         style: {
-          background: isDark ? '#131b2e' : '#ffffff',
-          color: isDark ? '#f8fafc' : '#0f172a',
-          border: isDark ? '1px solid #334155' : '1px solid #e2e8f0',
-          borderRadius: '16px',
+          background: isDark ? '#101B16' : '#ffffff',
+          color: isDark ? '#F1F5F2' : '#16211B',
+          border: isDark ? '1px solid rgba(255,255,255,0.12)' : '1px solid #DFE3DC',
+          borderRadius: '4px',
           padding: '10px 14px',
-          fontSize: '13.5px',
+          fontSize: '13px',
           fontWeight: '500',
           fontFamily: 'Inter, sans-serif',
           boxShadow: isDark
-            ? '0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.4)'
-            : '0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.06)',
+            ? '0 10px 25px -5px rgba(0, 0, 0, 0.5)'
+            : '0 6px 18px -4px rgba(19, 70, 46, 0.12)',
           maxWidth: '420px',
         },
         success: {
           duration: 3500,
-          iconTheme: { primary: '#10b981', secondary: '#ffffff' },
+          iconTheme: { primary: '#13462E', secondary: '#ffffff' },
         },
         error: {
           duration: 4500,

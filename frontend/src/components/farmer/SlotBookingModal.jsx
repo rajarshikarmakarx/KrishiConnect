@@ -485,16 +485,16 @@ export default function SlotBookingModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white dark:bg-[#0a101d] w-full sm:max-w-md sm:rounded-3xl rounded-t-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 max-h-[90vh] overflow-y-auto">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} />
+      <div className="relative bg-white dark:bg-[#101B16] w-full sm:max-w-md rounded-t sm:rounded shadow-2xl border border-[#DFE3DC] max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-white/95 dark:bg-[#0a101d]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 px-6 py-4 flex items-center justify-between rounded-t-3xl z-10">
+        <div className="sticky top-0 bg-[#13462E] text-white border-b border-[#0E3522] px-6 py-4 flex items-center justify-between z-10">
           <div>
-            <h2 className="font-bold text-slate-900 dark:text-white font-display text-lg">{t('booking.title')}</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{translateCentreName(centre.name)}</p>
+            <h2 className="font-serif text-xl font-normal text-white">{t('booking.title')}</h2>
+            <p className="text-xs text-emerald-200/80 font-normal mt-0.5">{translateCentreName(centre.name)}</p>
           </div>
-          <button id="close-booking-modal" onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-xl transition-colors cursor-pointer">
-            <X className="w-5 h-5" />
+          <button id="close-booking-modal" onClick={onClose} className="p-1.5 hover:bg-white/10 text-emerald-100 hover:text-white rounded transition-colors cursor-pointer">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -696,15 +696,15 @@ export default function SlotBookingModal({
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-1.5">
               <Wheat className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> {t('booking.select_crop')} <span className="text-red-500 font-bold">*</span>
             </label>
-            <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2">
               {CROPS.map(c => (
                 <button
                   key={c}
                   id={`crop-${c.toLowerCase()}`}
                   type="button"
                   onClick={() => setCrop(c)}
-                  className={`py-2 px-3 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
-                    crop === c ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                  className={`py-2 px-3 rounded text-xs font-medium border transition-colors cursor-pointer ${
+                    crop === c ? 'bg-[#13462E] text-white border-[#13462E]' : 'bg-white dark:bg-[#15241D] text-[#35413A] dark:text-slate-300 border-[#DFE3DC] hover:border-[#13462E]'
                   }`}
                 >{translateCrop(c)}</button>
               ))}
@@ -769,21 +769,21 @@ export default function SlotBookingModal({
                     type="button"
                     onClick={() => !slot.is_full && setSelectedSlot(slot)}
                     disabled={slot.is_full}
-                    className={`w-full flex items-center justify-between p-3.5 rounded-2xl border transition-all text-left ${
-                      slot.is_full ? 'bg-slate-50 dark:bg-slate-950/40 border-slate-100 dark:border-slate-800 opacity-50 cursor-not-allowed' :
-                      selectedSlot?.id === slot.id ? 'bg-emerald-500/10 border-emerald-500 ring-2 ring-emerald-500/20 text-slate-900 dark:text-white' :
-                      'bg-white dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/80 hover:border-emerald-400 cursor-pointer'
+                    className={`w-full flex items-center justify-between p-3.5 rounded border transition-colors text-left ${
+                      slot.is_full ? 'bg-[#F2F3EE] dark:bg-white/5 border-[#E2E5DE] opacity-50 cursor-not-allowed' :
+                      selectedSlot?.id === slot.id ? 'bg-[#EAF0EA] dark:bg-[#15241D] border-[#13462E] text-[#16211B] dark:text-white' :
+                      'bg-white dark:bg-[#101B16] border-[#DFE3DC] hover:border-[#13462E] cursor-pointer'
                     }`}
                   >
                     <div>
-                      <span className="font-semibold text-slate-800 dark:text-slate-200 text-sm">
+                      <span className="font-medium text-[#16211B] dark:text-slate-200 text-sm">
                         {formatTimeSlot(slot.start_time, slot.end_time)}
                       </span>
                     </div>
-                    <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
-                      slot.is_full ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20' :
-                      slot.available < 5 ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20' :
-                      'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded border ${
+                      slot.is_full ? 'bg-red-50 text-red-700 border-red-200' :
+                      slot.available < 5 ? 'bg-[#F8F0DC] text-[#9A5B13] border-[#E6D5AD]' :
+                      'bg-[#EAF0EA] text-[#13462E] border-[#D4DFD4]'
                     }`}>
                       {slot.is_full ? t('common.full') : t('common.slots_left', { count: formatNumber(slot.available) })}
                     </span>
@@ -798,7 +798,7 @@ export default function SlotBookingModal({
             type="button"
             onClick={handleBook}
             disabled={loading || !selectedSlot || !qty}
-            className="w-full btn-primary py-3.5 rounded-full font-bold shadow-lg shadow-emerald-700/20 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm"
+            className="w-full btn-primary py-3 font-medium flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer text-sm"
           >
             {loading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : t('booking.confirm_and_book')}
           </button>
