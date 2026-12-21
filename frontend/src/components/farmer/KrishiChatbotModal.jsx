@@ -6,6 +6,7 @@ import {
 import toast from 'react-hot-toast'
 import api from '../../api'
 import { useTranslation } from '../../i18n'
+import { startVoiceCapture } from '../../utils/voiceInput'
 
 // Rich visual formatter for markdown tables, headers, dividers, and bullet points
 function FormattedMessage({ content }) {
@@ -256,8 +257,10 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [isListening, setIsListening] = useState(false)
+  const [isTranscribing, setIsTranscribing] = useState(false)
   const [speakingIndex, setSpeakingIndex] = useState(null)
   const messagesEndRef = useRef(null)
+  const voiceSessionRef = useRef(null)
 
   // Multilingual Initial Welcome & Quick Prompts
   useEffect(() => {
@@ -393,9 +396,9 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
       if (window.speechSynthesis) {
         window.speechSynthesis.cancel()
       }
-      if (window._krishiChatSpeechRec) {
-        try { window._krishiChatSpeechRec.stop() } catch {}
-        window._krishiChatSpeechRec = null
+      if (voiceSessionRef.current) {
+        voiceSessionRef.current.abort()
+        voiceSessionRef.current = null
       }
     }
   }, [])
@@ -447,51 +450,36 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
   // Voice speech-to-text input for chat
   const toggleVoiceInput = () => {
     if (isListening) {
-      if (window._krishiChatSpeechRec) {
-        try { window._krishiChatSpeechRec.stop() } catch {}
+      if (voiceSessionRef.current) {
+        voiceSessionRef.current.stop()
       }
-      setIsListening(false)
       return
     }
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SpeechRecognition) {
-      toast.error('Voice recognition is not supported in this browser.')
-      return
+    if (voiceSessionRef.current) {
+      voiceSessionRef.current.abort()
+      voiceSessionRef.current = null
     }
 
-    const recognition = new SpeechRecognition()
-    window._krishiChatSpeechRec = recognition
-    recognition.continuous = false
-    recognition.interimResults = false
-
-    recognition.lang = LOCALE_MAP[language] || 'en-IN'
-
-    recognition.onstart = () => {
-      setIsListening(true)
-    }
-
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript
-      setIsListening(false)
-      if (transcript.trim()) {
-        handleSend(transcript.trim())
-      }
-    }
-
-    recognition.onerror = () => {
-      setIsListening(false)
-    }
-
-    recognition.onend = () => {
-      setIsListening(false)
-    }
-
-    try {
-      recognition.start()
-    } catch {
-      setIsListening(false)
-    }
+    voiceSessionRef.current = startVoiceCapture({
+      lang: language || 'en',
+      onListeningChange: (listening) => setIsListening(listening),
+      onProcessingChange: (processing) => setIsTranscribing(processing),
+      onTranscript: (transcript) => {
+        voiceSessionRef.current = null
+        if (transcript.trim()) {
+          handleSend(transcript.trim())
+        }
+      },
+      onError: (code, msg) => {
+        voiceSessionRef.current = null
+        if (code === 'no-speech') {
+          toast(msg, { icon: '🎙️' })
+        } else {
+          toast.error(msg || 'Could not capture voice. Please try again.')
+        }
+      },
+    })
   }
 
   // Load voices on mount
@@ -803,14 +791,21 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
             <button
               type="button"
               onClick={toggleVoiceInput}
-              className={`p-2.5 rounded-2xl transition-all cursor-pointer shrink-0 ${
+              disabled={loading || isTranscribing}
+              className={`p-2.5 rounded-2xl transition-all cursor-pointer shrink-0 disabled:opacity-60 ${
                 isListening
                   ? 'bg-red-600 text-white shadow-lg shadow-red-600/40 animate-pulse'
                   : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
               }`}
-              title="Speak question"
+              title={isListening ? 'Tap to stop recording' : 'Speak question'}
             >
-              {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              {isTranscribing ? (
+                <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+              ) : isListening ? (
+                <MicOff className="w-5 h-5" />
+              ) : (
+                <Mic className="w-5 h-5" />
+              )}
             </button>
 
             {/* Text input */}
@@ -821,9 +816,11 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
               placeholder={
                 isListening
                   ? (LISTENING_MAP[language] || LISTENING_MAP.en)
+                  : isTranscribing
+                  ? (GENERATING_MAP[language] || 'Transcribing...')
                   : (ASK_ANYTHING_MAP[language] || ASK_ANYTHING_MAP.en)
               }
-              disabled={loading || isListening}
+              disabled={loading || isListening || isTranscribing}
               className="flex-1 bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2.5 rounded-2xl text-xs sm:text-sm border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition-all placeholder:text-slate-400"
             />
 

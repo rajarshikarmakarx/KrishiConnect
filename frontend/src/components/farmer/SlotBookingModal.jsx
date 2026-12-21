@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   X, Wheat, Calendar, Clock, AlertTriangle, Mic, MicOff,
   Sparkles, CheckCircle2, Volume2, VolumeX, AlertCircle
@@ -6,6 +6,7 @@ import {
 import toast from 'react-hot-toast'
 import api from '../../api'
 import { useTranslation, LANGUAGES } from '../../i18n'
+import { startVoiceCapture } from '../../utils/voiceInput'
 
 const VOICE_AI_TITLES = {
   en: 'Voice AI Booking',
@@ -232,6 +233,7 @@ export default function SlotBookingModal({
 
   const [isListening, setIsListening] = useState(false)
   const [isProcessingVoice, setIsProcessingVoice] = useState(false)
+  const voiceSessionRef = useRef(null)
   const [voiceAutoFilled, setVoiceAutoFilled] = useState(false)
   const [lastVoiceTranscript, setLastVoiceTranscript] = useState('')
   const [voiceFeedback, setVoiceFeedback] = useState(null)
@@ -253,9 +255,9 @@ export default function SlotBookingModal({
   // Cleanup speech recognition and audio on unmount
   useEffect(() => {
     return () => {
-      if (window._krishiSpeechRec) {
-        try { window._krishiSpeechRec.abort() } catch {}
-        window._krishiSpeechRec = null
+      if (voiceSessionRef.current) {
+        voiceSessionRef.current.abort()
+        voiceSessionRef.current = null
       }
       if (window._krishiSlotAudio) {
         try { window._krishiSlotAudio.pause() } catch {}
@@ -404,94 +406,38 @@ export default function SlotBookingModal({
 
   const toggleVoiceBooking = () => {
     if (isListening) {
-      if (window._krishiSpeechRec) {
-        try { window._krishiSpeechRec.abort() } catch {}
-        window._krishiSpeechRec = null
+      if (voiceSessionRef.current) {
+        voiceSessionRef.current.stop()
       }
-      setIsListening(false)
       return
     }
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SpeechRecognition) {
-      toast.error(
-        speechLang === 'bn' ? 'আপনার ব্রাউজারে ভয়েস সাপোর্ট নেই (Chrome/Edge ব্যবহার করুন বা নিচের নমুনা বাটনে চাপুন)।' :
-        speechLang === 'hi' ? 'आपके ब्राउज़र में वॉइस सपोर्ट नहीं है (Chrome/Edge इस्तेमाल करें या नीचे दिए गए सैंपल पर टैप करें)।' :
-        'Speech recognition is not supported in this browser. Please use Chrome/Edge or tap a sample prompt below.'
-      )
-      return
+    if (voiceSessionRef.current) {
+      voiceSessionRef.current.abort()
+      voiceSessionRef.current = null
     }
 
-    try {
-      if (window._krishiSpeechRec) {
-        try { window._krishiSpeechRec.abort() } catch {}
-      }
-      const recognition = new SpeechRecognition()
-      window._krishiSpeechRec = recognition
-      recognition.continuous = false
-      recognition.interimResults = false
-      recognition.maxAlternatives = 1
-
-      const localeMap = {
-        bn: 'bn-IN',
-        hi: 'hi-IN',
-        en: 'en-IN',
-        as: 'bn-IN',
-        gu: 'gu-IN',
-        mr: 'mr-IN',
-        ta: 'ta-IN',
-        te: 'te-IN',
-        kn: 'kn-IN',
-        ml: 'ml-IN',
-        pa: 'pa-IN',
-        or: 'or-IN'
-      }
-      recognition.lang = localeMap[speechLang] || localeMap[language] || 'bn-IN'
-
-      recognition.onstart = () => {
-        setIsListening(true)
-        setIsProcessingVoice(false)
+    voiceSessionRef.current = startVoiceCapture({
+      lang: speechLang || language || 'en',
+      onStart: () => {
         setVoiceAutoFilled(false)
         setVoiceFeedback(null)
-      }
-
-      recognition.onresult = (event) => {
-        if (!event.results || !event.results[0] || !event.results[0][0]) return
-        const transcript = event.results[0][0].transcript
+      },
+      onListeningChange: (listening) => setIsListening(listening),
+      onProcessingChange: (processing) => setIsProcessingVoice(processing),
+      onTranscript: (transcript) => {
+        voiceSessionRef.current = null
         handleProcessTranscript(transcript)
-      }
-
-      recognition.onerror = (event) => {
-        setIsListening(false)
-        if (event.error === 'not-allowed') {
-          toast.error(
-            speechLang === 'bn' ? 'মাইক্রোফোন অ্যাক্সেস ব্লক করা আছে। ব্রাউজারে পারমিশন অন করুন।' :
-            speechLang === 'hi' ? 'माइक्रोफ़ोन अनुमति अस्वीकृत है। ब्राउज़र में अनुमति दें।' :
-            'Microphone access denied. Please allow microphone permissions in browser.'
-          )
-        } else if (event.error === 'network') {
-          toast.error('Network issue during speech recognition. Please retry.')
-        } else if (event.error === 'no-speech') {
-          toast(
-            speechLang === 'bn' ? 'কোনো কথা শোনা যায়নি। মাইক চেপে স্পষ্ট করে বলুন।' :
-            speechLang === 'hi' ? 'कोई आवाज नहीं सुनी गई। माइक दबाकर बोलें।' :
-            'No speech detected. Please tap mic and speak clearly.',
-            { icon: '🎙️' }
-          )
+      },
+      onError: (code, msg) => {
+        voiceSessionRef.current = null
+        if (code === 'no-speech') {
+          toast(msg, { icon: '🎙️' })
         } else {
-          toast.error(`Mic error: ${event.error}`)
+          toast.error(msg || 'Could not capture voice. Please try again.')
         }
-      }
-
-      recognition.onend = () => {
-        setIsListening(false)
-      }
-
-      recognition.start()
-    } catch (err) {
-      setIsListening(false)
-      toast.error('Could not start microphone: ' + (err.message || 'Error'))
-    }
+      },
+    })
   }
 
   const handleBook = async () => {

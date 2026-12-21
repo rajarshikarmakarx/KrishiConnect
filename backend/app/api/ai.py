@@ -36,13 +36,15 @@ AI Components
 import os
 import json
 import re
+import ssl
+import uuid
 import asyncio
 import urllib.request
 import urllib.error
 from datetime import date, datetime, timedelta
 from typing import Optional, List
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Depends, Query, Body, Response
+from fastapi import APIRouter, Depends, Query, Body, Response, UploadFile, File, Form, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.database import get_db
@@ -1507,8 +1509,145 @@ async def text_to_speech(text: str = Query(..., max_length=500), lang: str = Que
         return Response(content=audio_data, media_type="audio/mpeg")
     except Exception as e:
         print(f"[TTS Error] {e}")
-        from fastapi import HTTPException
         raise HTTPException(status_code=500, detail="TTS generation failed")
+
+
+GROQ_TRANSCRIPTION_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
+WHISPER_LANG_MAP = {
+    "en": "en",
+    "hi": "hi",
+    "bn": "bn",
+    "ta": "ta",
+    "te": "te",
+    "kn": "kn",
+    "ml": "ml",
+    "mr": "mr",
+    "gu": "gu",
+    "pa": "pa",
+    "as": "as",
+}
+
+
+def _build_multipart_body(fields: dict, file_field: tuple) -> tuple[bytes, str]:
+    """Encode multipart/form-data payload using stdlib so no extra HTTP client is required."""
+    boundary = f"----KrishiBoundary{uuid.uuid4().hex}"
+    chunks = []
+    for name, value in fields.items():
+        if value is None:
+            continue
+        chunks.append(
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="{name}"\r\n\r\n'
+            f"{value}\r\n".encode("utf-8")
+        )
+
+    field_name, filename, content_type, file_bytes = file_field
+    chunks.append(
+        (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="{field_name}"; filename="{filename}"\r\n'
+            f"Content-Type: {content_type}\r\n\r\n"
+        ).encode("utf-8")
+    )
+    chunks.append(file_bytes)
+    chunks.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))
+    return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
+
+
+def _transcribe_with_groq_sync(
+    audio_bytes: bytes,
+    filename: str,
+    content_type: str,
+    lang: Optional[str] = None,
+) -> dict:
+    """Call Groq Whisper API synchronously with automatic model/language fallback."""
+    api_key = get_groq_api_key()
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured")
+
+    ctx = ssl._create_unverified_context()
+    mapped_lang = WHISPER_LANG_MAP.get((lang or "").lower())
+    models_to_try = ["whisper-large-v3-turbo", "whisper-large-v3"]
+    last_error = "Transcription failed"
+
+    for model in models_to_try:
+        lang_variants = [mapped_lang, None] if mapped_lang else [None]
+        for whisper_lang in lang_variants:
+            fields = {
+                "model": model,
+                "response_format": "json",
+                "temperature": "0",
+            }
+            if whisper_lang:
+                fields["language"] = whisper_lang
+
+            body, multipart_ct = _build_multipart_body(
+                fields, ("file", filename, content_type, audio_bytes)
+            )
+            req = urllib.request.Request(
+                GROQ_TRANSCRIPTION_URL,
+                data=body,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": multipart_ct,
+                    "User-Agent": "KrishiConnect-AI/1.0",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=30, context=ctx) as resp:
+                    parsed = json.loads(resp.read().decode("utf-8"))
+                    return {
+                        "transcript": (parsed.get("text") or "").strip(),
+                        "model": model,
+                    }
+            except urllib.error.HTTPError as he:
+                err_body = he.read().decode("utf-8", errors="ignore")
+                last_error = f"Groq Whisper HTTP {he.code}: {err_body[:200]}"
+                print(f"[AI Whisper] {model} (lang={whisper_lang}) failed: {last_error}")
+                if he.code == 401:
+                    raise RuntimeError("Groq API key is invalid or unauthorized")
+            except Exception as e:
+                last_error = str(e)
+                print(f"[AI Whisper] {model} error: {e}")
+                break
+
+    raise RuntimeError(last_error)
+
+
+@ai_router.post("/transcribe")
+async def transcribe_audio(
+    file: UploadFile = File(...),
+    lang: Optional[str] = Form("en"),
+):
+    """
+    Transcribe recorded microphone audio via Groq Whisper (whisper-large-v3-turbo).
+    Used when browser Web Speech API is unavailable or fails with network errors.
+    """
+    audio_bytes = await file.read()
+    if not audio_bytes:
+        raise HTTPException(status_code=400, detail="Recorded audio is empty")
+    if len(audio_bytes) > 25 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Audio file exceeds 25 MB limit")
+
+    if not get_groq_api_key():
+        raise HTTPException(status_code=503, detail="Voice transcription requires a valid GROQ_API_KEY")
+
+    try:
+        result = await asyncio.to_thread(
+            _transcribe_with_groq_sync,
+            audio_bytes,
+            file.filename or "voice.webm",
+            file.content_type or "audio/webm",
+            lang,
+        )
+        return {
+            "transcript": result["transcript"],
+            "language": lang or "auto",
+            "model": result["model"],
+        }
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
 
 
 @ai_router.get("/admin-overview", response_model=AdminOverviewResponse)

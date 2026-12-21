@@ -155,6 +155,36 @@ export const api = {
   getAiDataInfo: () => request('GET', '/ai/data-info'),
   getVoiceIntent: (transcript, lang = 'en', centreId = null, context = {}) =>
     request('POST', '/ai/voice-intent', { transcript, lang, centre_id: centreId, context }),
+  transcribeAudio: async (audioBlob, lang = 'en', filename = 'voice.webm') => {
+    const formData = new FormData()
+    formData.append('file', audioBlob, filename)
+    formData.append('lang', lang || 'en')
+    try {
+      const res = await fetch(`${BASE_URL}/ai/transcribe`, {
+        method: 'POST',
+        headers: { ...authHeaders() },
+        body: formData,
+      })
+      let data = {}
+      try {
+        data = await res.json()
+      } catch {
+        data = {}
+      }
+      if (!res.ok) {
+        if (res.status === 401) {
+          clearSession(data.detail || 'Session expired')
+        }
+        throw new Error(data.detail || `Error ${res.status}`)
+      }
+      return data
+    } catch (err) {
+      if (err.name === 'TypeError' && err.message.includes('fetch')) {
+        throw new Error(`Connection failed: Backend service unreachable at ${BASE_URL}. Ensure backend is running.`)
+      }
+      throw err
+    }
+  },
   sendAiChat: (message, lang = 'en', history = [], farmerName = null, village = null) =>
     request('POST', '/ai/chat', { message, lang, history, farmer_name: farmerName, village }),
   getAdminAiOverview: () => request('GET', '/ai/admin-overview'),
