@@ -251,6 +251,8 @@ const BOOK_SLOT_MAP = {
   as: 'স্লট বুক কৰক'
 }
 
+const DEFAULT_TTS_SPEED = 1.25
+
 export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBooking }) {
   const { language } = useTranslation()
   const [messages, setMessages] = useState([])
@@ -587,7 +589,7 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
         const u = new SpeechSynthesisUtterance(chunk)
         u.voice = matchingVoice
         u.lang = matchingVoice.lang
-        u.rate = 0.95
+        u.rate = DEFAULT_TTS_SPEED
         if (cIdx === chunks.length - 1) {
           u.onend = () => setSpeakingIndex(null)
         }
@@ -621,6 +623,11 @@ export default function KrishiChatbotModal({ user, isOpen, onClose, onOpenBookin
 
       const safeText = chunk.slice(0, 180)
       audio.src = `${BASE_URL}/ai/tts?text=${encodeURIComponent(safeText)}&lang=${targetLang}`
+      audio.playbackRate = DEFAULT_TTS_SPEED
+
+      audio.onplay = () => {
+        audio.playbackRate = DEFAULT_TTS_SPEED
+      }
 
       audio.onended = () => {
         chunkIdx++

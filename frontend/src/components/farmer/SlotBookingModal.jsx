@@ -288,6 +288,8 @@ export default function SlotBookingModal({
         try { window._krishiSlotAudio.pause() } catch {}
       }
       const audio = new Audio(ttsUrl)
+      audio.playbackRate = 1.25
+      audio.onplay = () => { audio.playbackRate = 1.25 }
       window._krishiSlotAudio = audio
       audio.onended = () => setIsPlayingAudio(false)
       audio.onerror = () => setIsPlayingAudio(false)
