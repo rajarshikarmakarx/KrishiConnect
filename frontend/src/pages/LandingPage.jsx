@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '../i18n'
-import { ArrowUpRight, ArrowRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Menu, X, Scale, Sprout, Ticket, IndianRupee, Check } from 'lucide-react'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import ThemeToggle from '../components/ThemeToggle'
 
@@ -10,13 +10,6 @@ const NAV_LINKS = [
   { key: 'landing.nav_features', href: '#features', default: 'Features' },
   { key: 'landing.nav_how_it_works', href: '#how-it-works', default: 'How It Works' },
   { key: 'landing.nav_contact', href: '#contact', default: 'Contact' },
-]
-
-const HERO_PILLARS = [
-  { num: '01', titleKey: 'landing.feature_geo_title', defaultTitle: 'Geo-Routing', subKey: 'landing.find_centre', defaultSub: 'Find a centre' },
-  { num: '02', titleKey: 'landing.feature_token_title', defaultTitle: 'Smart Tokens', subKey: 'landing.fair_transparent', defaultSub: 'Fair & transparent' },
-  { num: '03', titleKey: 'nav.govt_quality_standards', defaultTitle: 'Agmark Standards', subKey: 'landing.automated_accurate', defaultSub: 'Automated & accurate' },
-  { num: '04', titleKey: 'landing.feature_dbt_title', defaultTitle: 'Direct DBT', subKey: 'landing.instant_transfers', defaultSub: 'Instant transfers' },
 ]
 
 const FEATURES = [
@@ -140,16 +133,16 @@ export default function LandingPage() {
       </nav>
 
       {/* ========================= HERO ========================= */}
-      <section id="home" className="pt-14 pb-16 lg:pt-20 lg:pb-24 border-b border-[#E2E5DE]">
+      <section id="home" className="pt-12 pb-16 lg:pt-16 lg:pb-24 border-b border-[#E2E5DE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left — Editorial Serif Hero */}
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <p className="eyebrow mb-4">
                 {t('landing.hero_badge') || 'MSP ASSURANCE & REAL-TIME QUEUEING'}
               </p>
 
-              <h2 className="font-serif text-[2.6rem] sm:text-[3.4rem] lg:text-[4rem] leading-[1.06] tracking-[-0.02em] font-normal text-[#16211B] dark:text-white mb-6">
+              <h2 className="font-serif text-[2.6rem] sm:text-[3.3rem] lg:text-[3.8rem] leading-[1.06] tracking-[-0.02em] font-normal text-[#16211B] dark:text-white mb-6">
                 {t('landing.hero_title_1') || 'Digital Mandi Intake'}{' '}
                 <span className="block text-[#13462E] dark:text-emerald-400">
                   {t('landing.hero_title_2') || 'Empowering Every Farmer'}
@@ -172,28 +165,88 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right — Dark Forest Architectural Card */}
-            <div className="lg:col-span-5">
-              <div className="bg-[#0F3121] text-white rounded p-6 sm:p-7 border border-[#194730]">
-                <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-emerald-200/80 pb-4 border-b border-white/15 font-medium">
-                  <span>MANDI PROCUREMENT CENTRE</span>
-                  <span className="font-mono">01—04</span>
+            {/* Right — Hero Illustration with Editorial Floating Badges */}
+            <div className="lg:col-span-6">
+              <div className="relative lg:px-4 lg:py-3">
+                <div className="bg-white dark:bg-[#101B16] p-1.5 rounded border border-[#DFE3DC] shadow-panel">
+                  <img
+                    src="/hero-illustration.jpg"
+                    alt="KrishiConnect Digital Mandi Procurement Centre"
+                    className="w-full rounded-[2px] block"
+                    loading="eager"
+                  />
                 </div>
 
-                <div className="divide-y divide-white/12">
-                  {HERO_PILLARS.map((pillar) => (
-                    <div key={pillar.num} className="py-4 flex items-center justify-between gap-4">
-                      <div className="flex items-baseline gap-4 min-w-0">
-                        <span className="text-[11px] font-mono text-emerald-300/80 shrink-0">{pillar.num}</span>
-                        <span className="text-[15px] font-medium text-white truncate">
-                          {t(pillar.titleKey) || pillar.defaultTitle}
-                        </span>
-                      </div>
-                      <span className="text-xs text-emerald-200/75 shrink-0 text-right">
-                        {t(pillar.subKey) || pillar.defaultSub}
-                      </span>
-                    </div>
-                  ))}
+                {/* Floating badge: Digital Assaying */}
+                <div className="hidden lg:flex absolute -left-2 top-[22%] bg-white/95 dark:bg-[#101B16]/95 backdrop-blur-sm rounded px-3.5 py-2.5 shadow-panel border border-[#DFE3DC] items-center gap-3 min-w-[195px]">
+                  <div className="w-8 h-8 rounded bg-[#EAF0EA] dark:bg-[#15241D] border border-[#D4DFD4] flex items-center justify-center text-[#13462E] dark:text-emerald-300 shrink-0">
+                    <Scale className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-[#16211B] dark:text-white leading-tight">
+                      {t('landing.feature_assay_title') || 'Digital Assaying'}
+                    </p>
+                    <p className="text-[10px] text-[#647169] leading-tight mt-0.5">
+                      {t('landing.realtime_analysis') || 'Real-time Analysis'}
+                    </p>
+                  </div>
+                  <div className="w-4.5 h-4.5 rounded-full bg-[#EAF0EA] text-[#13462E] flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </div>
+                </div>
+
+                {/* Floating badge: Agmark Standards */}
+                <div className="hidden lg:flex absolute -right-2 top-0 bg-white/95 dark:bg-[#101B16]/95 backdrop-blur-sm rounded px-3.5 py-2.5 shadow-panel border border-[#DFE3DC] items-center gap-3 min-w-[195px]">
+                  <div className="w-8 h-8 rounded bg-[#EAF0EA] dark:bg-[#15241D] border border-[#D4DFD4] flex items-center justify-center text-[#13462E] dark:text-emerald-300 shrink-0">
+                    <Sprout className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-[#16211B] dark:text-white leading-tight">
+                      {t('nav.govt_quality_standards') || 'Agmark Standards'}
+                    </p>
+                    <p className="text-[10px] text-[#647169] leading-tight mt-0.5">
+                      {t('landing.automated_accurate') || 'Automated & Accurate'}
+                    </p>
+                  </div>
+                  <div className="w-4.5 h-4.5 rounded-full bg-[#EAF0EA] text-[#13462E] flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </div>
+                </div>
+
+                {/* Floating badge: Smart Tokens */}
+                <div className="hidden lg:flex absolute left-4 -bottom-3 bg-white/95 dark:bg-[#101B16]/95 backdrop-blur-sm rounded px-3.5 py-2.5 shadow-panel border border-[#DFE3DC] items-center gap-3 min-w-[185px]">
+                  <div className="w-8 h-8 rounded bg-[#EAF0EA] dark:bg-[#15241D] border border-[#D4DFD4] flex items-center justify-center text-[#13462E] dark:text-emerald-300 shrink-0">
+                    <Ticket className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-[#16211B] dark:text-white leading-tight">
+                      {t('landing.feature_token_title') || 'Smart Tokens'}
+                    </p>
+                    <p className="text-[10px] text-[#647169] leading-tight mt-0.5">
+                      {t('landing.fair_transparent') || 'Fair & Transparent'}
+                    </p>
+                  </div>
+                  <div className="w-4.5 h-4.5 rounded-full bg-[#EAF0EA] text-[#13462E] flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </div>
+                </div>
+
+                {/* Floating badge: Direct DBT */}
+                <div className="hidden lg:flex absolute -right-2 bottom-4 bg-white/95 dark:bg-[#101B16]/95 backdrop-blur-sm rounded px-3.5 py-2.5 shadow-panel border border-[#DFE3DC] items-center gap-3 min-w-[185px]">
+                  <div className="w-8 h-8 rounded bg-[#EAF0EA] dark:bg-[#15241D] border border-[#D4DFD4] flex items-center justify-center text-[#13462E] dark:text-emerald-300 shrink-0">
+                    <IndianRupee className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-[#16211B] dark:text-white leading-tight">
+                      {t('landing.feature_dbt_title') || 'Direct DBT'}
+                    </p>
+                    <p className="text-[10px] text-[#647169] leading-tight mt-0.5">
+                      {t('landing.instant_transfers') || 'Instant Transfers'}
+                    </p>
+                  </div>
+                  <div className="w-4.5 h-4.5 rounded-full bg-[#EAF0EA] text-[#13462E] flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </div>
                 </div>
               </div>
             </div>
