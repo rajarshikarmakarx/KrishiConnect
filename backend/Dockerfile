@@ -29,8 +29,8 @@ COPY app/ ./app/
 # Expose port
 EXPOSE 8000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+# Health check (60s start-period allows initial DB creation/seeding on cold start)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD curl -f http://localhost:${PORT:-8000}/health || exit 1
 
 # Start uvicorn server (supports dynamic $PORT from cloud providers like Render/Railway/Cloud Run)
